@@ -1,10 +1,10 @@
-# Creative Studio
+# HobbyHunt
 
 ## App Name
-**Creative Studio** — An interactive hobbies web application featuring Drawing, Mandala Art, Makeup Artist, Dream Room Designer, Garden Creator, and Cute Pet Creator.
+**HobbyHunt** — An interactive hobbies web application featuring Drawing, Mandala Art, Makeup Artist, Dream Room Designer, Garden Creator, and Cute Pet Creator.
 
 ## Description
-Creative Studio is a simple, relaxing, and fun-to-use web app designed to help users explore creative hobbies at their own pace. Users can draw freely with a mouse or touch screen, color symmetric mandala patterns, style makeup looks on an interactive face template, save all finished artworks safely in a persistent gallery, track their mood before and after each activity, follow a 7-Day Challenge with priced Starter Lists, write in a private journal, take separate quizzes for every hobby, and view their overall progress — all with separate profiles for **Student (Me)** and **Teacher**.
+HobbyHunt is a simple, relaxing, and fun-to-use web app designed to help users explore creative hobbies at their own pace. Users can draw freely with a mouse or touch screen, color symmetric mandala patterns, style makeup looks on an interactive face template, save all finished artworks safely in a persistent gallery, track their mood before and after each activity, follow a 7-Day Challenge with priced Starter Lists, write in a private journal, take separate quizzes for every hobby, and view their overall progress — all with separate profiles for **Student (Me)** and **Teacher**.
 
 ## 5 Key Features
 1. **Interactive Creative Studios** — Full **Drawing Studio** (Pencil, Brush, Marker, Eraser, color picker, brush size, opacity, paper modes), **Mandala Art** (Lotus Bloom, Starburst, Floral Lace click-to-fill designs with ring symmetry), and **Makeup Artist Studio** (skin tone, lipstick, eyeshadow, blush, hair color, eyeliner, shimmer toggle).
