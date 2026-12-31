@@ -1356,3 +1356,73 @@ document.addEventListener('keydown', (e) => {
 
   renderAll();
 })();
+
+// ============================================================
+// 5. OLD ARTWORK SIDE PANELS (shown beside each activity)
+// ============================================================
+(function initSideHistoryPanels() {
+  const PANELS = [
+    { key: 'creativeStudio_drawingGallery', listId: 'side-draw-list', emptyId: 'side-draw-empty', ratio: '1080 / 680' },
+    { key: 'creativeStudio_mandalaGallery', listId: 'side-mandala-list', emptyId: 'side-mandala-empty', ratio: '1 / 1' },
+    { key: 'creativeStudio_makeupGallery', listId: 'side-makeup-list', emptyId: 'side-makeup-empty', ratio: '600 / 640' },
+  ];
+
+  function readItems(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function renderPanel(cfg) {
+    const list = document.getElementById(cfg.listId);
+    const empty = document.getElementById(cfg.emptyId);
+    if (!list || !empty) return;
+
+    const items = readItems(cfg.key);
+    empty.style.display = items.length === 0 ? 'block' : 'none';
+    list.innerHTML = '';
+
+    items.slice().reverse().forEach((item) => {
+      const card = document.createElement('div');
+      card.className = 'side-history-card';
+
+      const img = document.createElement('img');
+      img.src = item.dataUrl;
+      img.alt = item.title;
+      img.style.aspectRatio = cfg.ratio;
+
+      const info = document.createElement('div');
+      info.className = 'side-history-card-info';
+      const title = document.createElement('span');
+      title.className = 'side-history-card-title';
+      title.textContent = item.title;
+      const time = document.createElement('span');
+      time.className = 'side-history-card-time';
+      time.textContent = item.createdAt;
+
+      info.append(title, time);
+      card.append(img, info);
+      list.appendChild(card);
+    });
+  }
+
+  function refreshAllSides() {
+    PANELS.forEach(renderPanel);
+  }
+
+  // Refresh after any Save to Gallery click or tab switch
+  ['draw-save-gallery', 'mandala-save-gallery', 'mu-save-gallery'].forEach((id) => {
+    document.getElementById(id)?.addEventListener('click', () => {
+      setTimeout(refreshAllSides, 350);
+    });
+  });
+
+  document.querySelectorAll('.tab').forEach((tab) => {
+    tab.addEventListener('click', refreshAllSides);
+  });
+
+  refreshAllSides();
+})();
