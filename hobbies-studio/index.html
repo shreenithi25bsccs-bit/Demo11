@@ -217,7 +217,8 @@
         <div class="actions">
           <button class="action-btn" id="mu-random">Surprise Me</button>
           <button class="action-btn danger" id="mu-reset">Reset</button>
-          <button class="action-btn primary" id="mu-save">Save Look</button>
+          <button class="action-btn primary" id="mu-save-gallery">Save to Gallery</button>
+          <button class="action-btn" id="mu-save" style="grid-column: 1 / -1;">Download PNG</button>
         </div>
       </aside>
 
@@ -227,6 +228,15 @@
         </div>
         <canvas id="makeup-canvas" width="600" height="640"></canvas>
       </div>
+
+      <section class="gallery-section" aria-label="Saved Makeup Looks Gallery">
+        <div class="gallery-header">
+          <h3>My Makeup Gallery</h3>
+          <span class="stage-status" id="mu-gallery-count">0 saved</span>
+        </div>
+        <p class="gallery-empty" id="mu-gallery-empty">No makeup looks saved yet. Click <strong>Save to Gallery</strong> to keep your look safely here!</p>
+        <div class="gallery-grid" id="mu-gallery"></div>
+      </section>
     </section>
   </main>
 

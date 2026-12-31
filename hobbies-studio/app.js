@@ -1119,6 +1119,102 @@ function downloadCanvas(canvas, filename) {
     downloadCanvas(canvas, 'my-makeup-look.png');
   });
 
+  // --- Persistent Makeup Gallery (keeps every look separately) ---
+  const MAKEUP_GALLERY_KEY = 'creativeStudio_makeupGallery';
+  const muGalleryGrid = document.getElementById('mu-gallery');
+  const muGalleryCount = document.getElementById('mu-gallery-count');
+  const muGalleryEmpty = document.getElementById('mu-gallery-empty');
+  const muSaveGalleryBtn = document.getElementById('mu-save-gallery');
+
+  function loadMakeupGallery() {
+    try {
+      const raw = localStorage.getItem(MAKEUP_GALLERY_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveMakeupGallery(items) {
+    localStorage.setItem(MAKEUP_GALLERY_KEY, JSON.stringify(items));
+  }
+
+  function renderMakeupGallery() {
+    const items = loadMakeupGallery();
+    muGalleryCount.textContent = `${items.length} saved`;
+    muGalleryEmpty.style.display = items.length === 0 ? 'block' : 'none';
+    muGalleryGrid.innerHTML = '';
+
+    items.slice().reverse().forEach((item) => {
+      const card = document.createElement('div');
+      card.className = 'gallery-card';
+
+      const img = document.createElement('img');
+      img.src = item.dataUrl;
+      img.alt = item.title;
+      img.style.aspectRatio = '600 / 640';
+
+      const meta = document.createElement('div');
+      meta.className = 'gallery-card-meta';
+      const title = document.createElement('span');
+      title.className = 'gallery-card-title';
+      title.textContent = item.title;
+      const time = document.createElement('span');
+      time.className = 'gallery-card-time';
+      time.textContent = item.createdAt;
+      meta.append(title, time);
+
+      const actions = document.createElement('div');
+      actions.className = 'gallery-card-actions';
+
+      const dlBtn = document.createElement('button');
+      dlBtn.type = 'button';
+      dlBtn.textContent = 'PNG';
+      dlBtn.addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.download = `${item.title.toLowerCase().replace(/\s+/g, '-')}.png`;
+        a.href = item.dataUrl;
+        a.click();
+      });
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'del-btn';
+      delBtn.textContent = 'Delete';
+      delBtn.addEventListener('click', () => {
+        const updated = loadMakeupGallery().filter((entry) => entry.id !== item.id);
+        saveMakeupGallery(updated);
+        renderMakeupGallery();
+      });
+
+      actions.append(dlBtn, delBtn);
+      card.append(img, meta, actions);
+      muGalleryGrid.appendChild(card);
+    });
+  }
+
+  muSaveGalleryBtn.addEventListener('click', () => {
+    const items = loadMakeupGallery();
+    const nextNum = items.length + 1;
+    const entry = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      title: `Makeup Look #${nextNum}`,
+      createdAt: new Date().toLocaleString(),
+      dataUrl: canvas.toDataURL('image/png'),
+    };
+    items.push(entry);
+    try {
+      saveMakeupGallery(items);
+      renderMakeupGallery();
+      const orig = muSaveGalleryBtn.textContent;
+      muSaveGalleryBtn.textContent = 'Saved ✓';
+      setTimeout(() => { muSaveGalleryBtn.textContent = orig; }, 1200);
+    } catch {
+      alert('Your gallery storage is full. Please download or delete an older look to free space.');
+    }
+  });
+
+  renderMakeupGallery();
   syncUI();
   render();
 })();
