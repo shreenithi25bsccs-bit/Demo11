@@ -402,6 +402,43 @@
     </div>
   </div>
 
+  <!-- Friendly Makeup Quiz Modal (Prompt 20) -->
+  <div id="makeup-quiz-modal" class="artwork-modal" role="dialog" aria-modal="true" aria-labelledby="muquiz-title" hidden>
+    <div class="artwork-modal-backdrop" id="muquiz-backdrop"></div>
+    <div class="artwork-modal-content quiz-modal-content">
+      <div class="artwork-modal-header">
+        <div>
+          <h3 id="muquiz-title">Look saved! Quick check-in 💄</h3>
+          <p class="hint" style="margin-top: 2px;">Tell us how creating this makeup look went.</p>
+        </div>
+        <button type="button" id="muquiz-close" class="chip-btn" aria-label="Close makeup quiz">✕</button>
+      </div>
+      <form id="muquiz-form" class="quiz-body">
+        <div class="control-group">
+          <label>1. Did you enjoy creating this look?</label>
+          <div class="btn-row quiz-options" id="muquiz-enjoy">
+            <button type="button" class="chip-btn" data-val="loved">💖 Loved it!</button>
+            <button type="button" class="chip-btn" data-val="fun">😊 Pretty fun</button>
+            <button type="button" class="chip-btn" data-val="okay">It was okay</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <label>2. Did you find it easy to use?</label>
+          <div class="btn-row quiz-options" id="muquiz-easy">
+            <button type="button" class="chip-btn" data-val="super_easy">✨ Super easy!</button>
+            <button type="button" class="chip-btn" data-val="mostly">🙂 Mostly easy</button>
+            <button type="button" class="chip-btn" data-val="tricky">A bit tricky</button>
+          </div>
+        </div>
+        <p id="muquiz-thanks" class="quiz-thanks" hidden></p>
+        <div class="quiz-actions">
+          <button type="button" id="muquiz-skip" class="action-btn">Skip</button>
+          <button type="submit" id="muquiz-submit" class="action-btn primary" style="grid-column: auto;">Submit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script src="app.js"></script>
 </body>
 </html>

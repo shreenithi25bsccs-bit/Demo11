@@ -1321,6 +1321,7 @@ function downloadCanvas(canvas, filename) {
       const orig = muSaveGalleryBtn.textContent;
       muSaveGalleryBtn.textContent = 'Saved ✓';
       setTimeout(() => { muSaveGalleryBtn.textContent = orig; }, 1200);
+      document.dispatchEvent(new CustomEvent('makeupSaved', { detail: { title: entry.title } }));
     } catch {
       alert('Your gallery storage is full. Please download or delete an older look to free space.');
     }
@@ -1779,4 +1780,71 @@ document.addEventListener('keydown', (e) => {
   });
 
   document.addEventListener('mandalaSaved', openQuiz);
+})();
+
+// ============================================================
+// 9. FRIENDLY MAKEUP QUIZ MODAL (Prompt 20)
+// ============================================================
+(function initMakeupQuiz() {
+  const modal = document.getElementById('makeup-quiz-modal');
+  const backdrop = document.getElementById('muquiz-backdrop');
+  const closeBtn = document.getElementById('muquiz-close');
+  const skipBtn = document.getElementById('muquiz-skip');
+  const form = document.getElementById('muquiz-form');
+  const thanksEl = document.getElementById('muquiz-thanks');
+  if (!modal || !form) return;
+
+  let enjoyChoice = '';
+  let easyChoice = '';
+
+  function openQuiz() {
+    enjoyChoice = '';
+    easyChoice = '';
+    thanksEl.hidden = true;
+    thanksEl.textContent = '';
+    form.querySelectorAll('.quiz-options .chip-btn').forEach((b) => b.classList.remove('active'));
+    modal.hidden = false;
+  }
+
+  function closeQuiz() {
+    modal.hidden = true;
+  }
+
+  document.querySelectorAll('#muquiz-enjoy .chip-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      enjoyChoice = btn.dataset.val;
+      document.querySelectorAll('#muquiz-enjoy .chip-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  document.querySelectorAll('#muquiz-easy .chip-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      easyChoice = btn.dataset.val;
+      document.querySelectorAll('#muquiz-easy .chip-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!enjoyChoice && !easyChoice) {
+      thanksEl.textContent = 'Pick at least one option, or press Skip!';
+      thanksEl.hidden = false;
+      return;
+    }
+    const msg = enjoyChoice === 'loved' || easyChoice === 'super_easy'
+      ? 'Fabulous! You are a natural makeup artist! 💄✨'
+      : 'Thanks for sharing! Have fun styling your next look! 💜';
+    thanksEl.textContent = msg;
+    thanksEl.hidden = false;
+    setTimeout(closeQuiz, 1400);
+  });
+
+  closeBtn.addEventListener('click', closeQuiz);
+  skipBtn.addEventListener('click', closeQuiz);
+  backdrop.addEventListener('click', closeQuiz);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.hidden) closeQuiz();
+  });
+
+  document.addEventListener('makeupSaved', openQuiz);
 })();
