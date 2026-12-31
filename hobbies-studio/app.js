@@ -2005,6 +2005,92 @@ document.addEventListener('keydown', (e) => {
 })();
 
 // ============================================================
+// 13. PROGRESS PAGE (Prompt 24)
+// ============================================================
+(function initProgressPage() {
+  const profileLabel = document.getElementById('progress-profile-label');
+  const totalSavedEl = document.getElementById('stat-total-saved');
+  const totalCompletedEl = document.getElementById('stat-total-completed');
+  const totalMoodsEl = document.getElementById('stat-total-moods');
+  const grid = document.getElementById('progress-hobbies-grid');
+  if (!grid || !totalSavedEl) return;
+
+  const HOBBIES = [
+    { type: 'drawing', name: '✏️ Drawing', activity: 'Drawing' },
+    { type: 'mandala', name: '🌸 Mandala Art', activity: 'Mandala' },
+    { type: 'makeup', name: '💄 Makeup Artist', activity: 'Makeup' },
+  ];
+
+  function readJSON(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function completedKey(type) {
+    return `creativeStudio_${getActiveProfile()}_completed_${type}`;
+  }
+
+  function bumpCompleted(type) {
+    const count = Number(localStorage.getItem(completedKey(type)) || 0) + 1;
+    localStorage.setItem(completedKey(type), String(count));
+  }
+
+  function renderProgress() {
+    const activeId = getActiveProfile();
+    const profileObj = getProfiles().find((p) => p.id === activeId);
+    if (profileLabel) profileLabel.textContent = `Profile: ${profileObj ? profileObj.name : activeId}`;
+
+    let totalSaved = 0;
+    let totalCompleted = 0;
+    let totalMoods = 0;
+    grid.innerHTML = '';
+
+    HOBBIES.forEach((h) => {
+      const saved = readJSON(getGalleryKey(h.type), []).length;
+      const completed = Number(localStorage.getItem(completedKey(h.type)) || 0);
+      const mood = readJSON(`creativeStudio_${activeId}_mood_${h.type}`, { before: '', after: '' });
+      const hasMood = mood.before || mood.after;
+      if (hasMood) totalMoods += 1;
+
+      totalSaved += saved;
+      totalCompleted += completed;
+
+      const card = document.createElement('div');
+      card.className = 'hobby-progress-card';
+      card.innerHTML = `
+        <h3>${h.name}</h3>
+        <div class="hobby-progress-row"><span>Saved Artworks</span><strong>${saved}</strong></div>
+        <div class="hobby-progress-row"><span>Completed Quizzes</span><strong>${completed}</strong></div>
+        <div class="hobby-progress-row"><span>Mood Before</span><strong>${mood.before || '—'}</strong></div>
+        <div class="hobby-progress-row"><span>Mood After</span><strong>${mood.after || '—'}</strong></div>
+      `;
+      grid.appendChild(card);
+    });
+
+    totalSavedEl.textContent = String(totalSaved);
+    totalCompletedEl.textContent = String(totalCompleted);
+    totalMoodsEl.textContent = String(totalMoods);
+  }
+
+  document.addEventListener('activityCompleted', (e) => {
+    const name = String(e.detail?.activity || '').toLowerCase();
+    if (name.includes('mandala')) bumpCompleted('mandala');
+    else if (name.includes('makeup')) bumpCompleted('makeup');
+    else bumpCompleted('drawing');
+    renderProgress();
+  });
+
+  document.querySelector('.tab[data-tab="progress"]')?.addEventListener('click', renderProgress);
+  document.addEventListener('profileChanged', renderProgress);
+
+  renderProgress();
+})();
+
+// ============================================================
 // 8. FRIENDLY MANDALA QUIZ MODAL (Prompt 19)
 // ============================================================
 (function initMandalaQuiz() {
@@ -2297,4 +2383,90 @@ document.addEventListener('keydown', (e) => {
   drawEl.textContent = drawingPrompts[dayOfYear % drawingPrompts.length];
   mandalaEl.textContent = mandalaPrompts[dayOfYear % mandalaPrompts.length];
   makeupEl.textContent = makeupPrompts[dayOfYear % makeupPrompts.length];
+})();
+
+// ============================================================
+// 13. PROGRESS PAGE (Prompt 24)
+// ============================================================
+(function initProgressPage() {
+  const profileLabel = document.getElementById('progress-profile-label');
+  const totalSavedEl = document.getElementById('stat-total-saved');
+  const totalCompletedEl = document.getElementById('stat-total-completed');
+  const totalMoodsEl = document.getElementById('stat-total-moods');
+  const grid = document.getElementById('progress-hobbies-grid');
+  if (!grid || !totalSavedEl) return;
+
+  const HOBBIES = [
+    { type: 'drawing', name: '✏️ Drawing', activity: 'Drawing' },
+    { type: 'mandala', name: '🌸 Mandala Art', activity: 'Mandala' },
+    { type: 'makeup', name: '💄 Makeup Artist', activity: 'Makeup' },
+  ];
+
+  function readJSON(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function completedKey(type) {
+    return `creativeStudio_${getActiveProfile()}_completed_${type}`;
+  }
+
+  function bumpCompleted(type) {
+    const count = Number(localStorage.getItem(completedKey(type)) || 0) + 1;
+    localStorage.setItem(completedKey(type), String(count));
+  }
+
+  function renderProgress() {
+    const activeId = getActiveProfile();
+    const profileObj = getProfiles().find((p) => p.id === activeId);
+    if (profileLabel) profileLabel.textContent = `Profile: ${profileObj ? profileObj.name : activeId}`;
+
+    let totalSaved = 0;
+    let totalCompleted = 0;
+    let totalMoods = 0;
+    grid.innerHTML = '';
+
+    HOBBIES.forEach((h) => {
+      const saved = readJSON(getGalleryKey(h.type), []).length;
+      const completed = Number(localStorage.getItem(completedKey(h.type)) || 0);
+      const mood = readJSON(`creativeStudio_${activeId}_mood_${h.type}`, { before: '', after: '' });
+      const hasMood = mood.before || mood.after;
+      if (hasMood) totalMoods += 1;
+
+      totalSaved += saved;
+      totalCompleted += completed;
+
+      const card = document.createElement('div');
+      card.className = 'hobby-progress-card';
+      card.innerHTML = `
+        <h3>${h.name}</h3>
+        <div class="hobby-progress-row"><span>Saved Artworks</span><strong>${saved}</strong></div>
+        <div class="hobby-progress-row"><span>Completed Quizzes</span><strong>${completed}</strong></div>
+        <div class="hobby-progress-row"><span>Mood Before</span><strong>${mood.before || '—'}</strong></div>
+        <div class="hobby-progress-row"><span>Mood After</span><strong>${mood.after || '—'}</strong></div>
+      `;
+      grid.appendChild(card);
+    });
+
+    totalSavedEl.textContent = String(totalSaved);
+    totalCompletedEl.textContent = String(totalCompleted);
+    totalMoodsEl.textContent = String(totalMoods);
+  }
+
+  document.addEventListener('activityCompleted', (e) => {
+    const name = String(e.detail?.activity || '').toLowerCase();
+    if (name.includes('mandala')) bumpCompleted('mandala');
+    else if (name.includes('makeup')) bumpCompleted('makeup');
+    else bumpCompleted('drawing');
+    renderProgress();
+  });
+
+  document.querySelector('.tab[data-tab="progress"]')?.addEventListener('click', renderProgress);
+  document.addEventListener('profileChanged', renderProgress);
+
+  renderProgress();
 })();

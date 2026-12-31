@@ -25,6 +25,9 @@
       <button class="tab" data-tab="gallery" role="tab" aria-selected="false">
         <span class="tab-icon">🖼️</span> My Gallery
       </button>
+      <button class="tab" data-tab="progress" role="tab" aria-selected="false">
+        <span class="tab-icon">📊</span> Progress
+      </button>
     </nav>
     <div class="profile-bar" aria-label="User Profile Switcher">
       <label for="profile-select" class="profile-label">Profile:</label>
@@ -341,6 +344,36 @@
 
         <p class="gallery-empty" id="all-gallery-empty">Your gallery is empty. Save any drawing, mandala, or makeup look using <strong>Save to Gallery</strong> or <strong>Ctrl+S</strong>!</p>
         <div class="gallery-grid unified-grid" id="all-gallery-grid"></div>
+      </div>
+    </section>
+
+    <!-- 5. PROGRESS PAGE (Prompt 24) -->
+    <section id="panel-progress" class="panel gallery-page" role="tabpanel">
+      <div class="gallery-page-inner">
+        <div class="gallery-page-hero">
+          <div>
+            <h2>My Progress</h2>
+            <p class="hint">Track your saved artworks, completed activities, and mood check-ins for each hobby.</p>
+          </div>
+          <span class="stage-status" id="progress-profile-label">Profile: Student (Me)</span>
+        </div>
+
+        <div class="progress-summary">
+          <div class="stat-card">
+            <span class="stat-value" id="stat-total-saved">0</span>
+            <span class="stat-label">Saved Artworks</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="stat-total-completed">0</span>
+            <span class="stat-label">Activities Completed</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="stat-total-moods">0</span>
+            <span class="stat-label">Mood Check-ins</span>
+          </div>
+        </div>
+
+        <div class="progress-hobbies" id="progress-hobbies-grid"></div>
       </div>
     </section>
   </main>
