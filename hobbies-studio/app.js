@@ -2281,6 +2281,125 @@ document.addEventListener('keydown', (e) => {
 })();
 
 // ============================================================
+// 16. HUB NAVIGATION, JOURNAL & QUIZ PAGE LAUNCHERS (Prompt 29)
+// ============================================================
+(function initHubPages() {
+  // Quick-jump buttons on Home & Hobbies pages
+  document.addEventListener('click', (e) => {
+    const goBtn = e.target.closest('[data-go-tab]');
+    if (!goBtn) return;
+    const target = goBtn.dataset.goTab;
+    document.querySelector(`.tab[data-tab="${target}"]`)?.click();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  // Separate quiz launcher buttons on the Quiz page
+  document.getElementById('open-drawing-quiz-btn')?.addEventListener('click', () => {
+    document.dispatchEvent(new CustomEvent('drawingSaved'));
+  });
+  document.getElementById('open-mandala-quiz-btn')?.addEventListener('click', () => {
+    document.dispatchEvent(new CustomEvent('mandalaSaved'));
+  });
+  document.getElementById('open-makeup-quiz-btn')?.addEventListener('click', () => {
+    document.dispatchEvent(new CustomEvent('makeupSaved'));
+  });
+
+  // Creative Journal (saved separately per profile)
+  const form = document.getElementById('journal-form');
+  const titleInput = document.getElementById('journal-title');
+  const textInput = document.getElementById('journal-text');
+  const listEl = document.getElementById('journal-list');
+  const countEl = document.getElementById('journal-count');
+  if (!form || !listEl) return;
+
+  function journalKey() {
+    return `creativeStudio_${getActiveProfile()}_journal`;
+  }
+
+  function loadEntries() {
+    try {
+      const raw = localStorage.getItem(journalKey());
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveEntries(items) {
+    localStorage.setItem(journalKey(), JSON.stringify(items));
+  }
+
+  function renderJournal() {
+    const items = loadEntries();
+    if (countEl) countEl.textContent = `${items.length} ${items.length === 1 ? 'entry' : 'entries'}`;
+    listEl.innerHTML = '';
+
+    if (items.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'gallery-empty';
+      empty.textContent = 'No journal entries yet. Write about your creative session above!';
+      listEl.appendChild(empty);
+      return;
+    }
+
+    items.slice().reverse().forEach((entry) => {
+      const card = document.createElement('div');
+      card.className = 'journal-entry';
+
+      const head = document.createElement('div');
+      head.className = 'journal-entry-head';
+      const title = document.createElement('strong');
+      title.textContent = entry.title;
+      const date = document.createElement('span');
+      date.className = 'hint';
+      date.style.margin = '0';
+      date.textContent = entry.date;
+      head.append(title, date);
+
+      const body = document.createElement('p');
+      body.style.fontSize = '0.92rem';
+      body.style.color = 'var(--text)';
+      body.textContent = entry.text;
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'chip-btn';
+      delBtn.style.alignSelf = 'flex-end';
+      delBtn.textContent = 'Delete';
+      delBtn.addEventListener('click', () => {
+        saveEntries(loadEntries().filter((e) => e.id !== entry.id));
+        renderJournal();
+      });
+
+      card.append(head, body, delBtn);
+      listEl.appendChild(card);
+    });
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const title = titleInput.value.trim();
+    const text = textInput.value.trim();
+    if (!title || !text) return;
+    const items = loadEntries();
+    items.push({
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      title,
+      text,
+      date: new Date().toLocaleString(),
+    });
+    saveEntries(items);
+    titleInput.value = '';
+    textInput.value = '';
+    renderJournal();
+  });
+
+  document.querySelector('.tab[data-tab="journal"]')?.addEventListener('click', renderJournal);
+  document.addEventListener('profileChanged', renderJournal);
+  renderJournal();
+})();
+
+// ============================================================
 // 12. DAILY NEW DESIGNS CHALLENGE (Prompt 23)
 // ============================================================
 (function initDailyChallenge() {
@@ -2604,6 +2723,125 @@ document.addEventListener('keydown', (e) => {
   document.addEventListener('profileChanged', updateStatuses);
 
   updateStatuses();
+})();
+
+// ============================================================
+// 16. HUB NAVIGATION, JOURNAL & QUIZ PAGE LAUNCHERS (Prompt 29)
+// ============================================================
+(function initHubPages() {
+  // Quick-jump buttons on Home & Hobbies pages
+  document.addEventListener('click', (e) => {
+    const goBtn = e.target.closest('[data-go-tab]');
+    if (!goBtn) return;
+    const target = goBtn.dataset.goTab;
+    document.querySelector(`.tab[data-tab="${target}"]`)?.click();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  // Separate quiz launcher buttons on the Quiz page
+  document.getElementById('open-drawing-quiz-btn')?.addEventListener('click', () => {
+    document.dispatchEvent(new CustomEvent('drawingSaved'));
+  });
+  document.getElementById('open-mandala-quiz-btn')?.addEventListener('click', () => {
+    document.dispatchEvent(new CustomEvent('mandalaSaved'));
+  });
+  document.getElementById('open-makeup-quiz-btn')?.addEventListener('click', () => {
+    document.dispatchEvent(new CustomEvent('makeupSaved'));
+  });
+
+  // Creative Journal (saved separately per profile)
+  const form = document.getElementById('journal-form');
+  const titleInput = document.getElementById('journal-title');
+  const textInput = document.getElementById('journal-text');
+  const listEl = document.getElementById('journal-list');
+  const countEl = document.getElementById('journal-count');
+  if (!form || !listEl) return;
+
+  function journalKey() {
+    return `creativeStudio_${getActiveProfile()}_journal`;
+  }
+
+  function loadEntries() {
+    try {
+      const raw = localStorage.getItem(journalKey());
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveEntries(items) {
+    localStorage.setItem(journalKey(), JSON.stringify(items));
+  }
+
+  function renderJournal() {
+    const items = loadEntries();
+    if (countEl) countEl.textContent = `${items.length} ${items.length === 1 ? 'entry' : 'entries'}`;
+    listEl.innerHTML = '';
+
+    if (items.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'gallery-empty';
+      empty.textContent = 'No journal entries yet. Write about your creative session above!';
+      listEl.appendChild(empty);
+      return;
+    }
+
+    items.slice().reverse().forEach((entry) => {
+      const card = document.createElement('div');
+      card.className = 'journal-entry';
+
+      const head = document.createElement('div');
+      head.className = 'journal-entry-head';
+      const title = document.createElement('strong');
+      title.textContent = entry.title;
+      const date = document.createElement('span');
+      date.className = 'hint';
+      date.style.margin = '0';
+      date.textContent = entry.date;
+      head.append(title, date);
+
+      const body = document.createElement('p');
+      body.style.fontSize = '0.92rem';
+      body.style.color = 'var(--text)';
+      body.textContent = entry.text;
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'chip-btn';
+      delBtn.style.alignSelf = 'flex-end';
+      delBtn.textContent = 'Delete';
+      delBtn.addEventListener('click', () => {
+        saveEntries(loadEntries().filter((e) => e.id !== entry.id));
+        renderJournal();
+      });
+
+      card.append(head, body, delBtn);
+      listEl.appendChild(card);
+    });
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const title = titleInput.value.trim();
+    const text = textInput.value.trim();
+    if (!title || !text) return;
+    const items = loadEntries();
+    items.push({
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      title,
+      text,
+      date: new Date().toLocaleString(),
+    });
+    saveEntries(items);
+    titleInput.value = '';
+    textInput.value = '';
+    renderJournal();
+  });
+
+  document.querySelector('.tab[data-tab="journal"]')?.addEventListener('click', renderJournal);
+  document.addEventListener('profileChanged', renderJournal);
+  renderJournal();
 })();
 
 // ============================================================
@@ -3178,6 +3416,125 @@ document.addEventListener('keydown', (e) => {
 })();
 
 // ============================================================
+// 16. HUB NAVIGATION, JOURNAL & QUIZ PAGE LAUNCHERS (Prompt 29)
+// ============================================================
+(function initHubPages() {
+  // Quick-jump buttons on Home & Hobbies pages
+  document.addEventListener('click', (e) => {
+    const goBtn = e.target.closest('[data-go-tab]');
+    if (!goBtn) return;
+    const target = goBtn.dataset.goTab;
+    document.querySelector(`.tab[data-tab="${target}"]`)?.click();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  // Separate quiz launcher buttons on the Quiz page
+  document.getElementById('open-drawing-quiz-btn')?.addEventListener('click', () => {
+    document.dispatchEvent(new CustomEvent('drawingSaved'));
+  });
+  document.getElementById('open-mandala-quiz-btn')?.addEventListener('click', () => {
+    document.dispatchEvent(new CustomEvent('mandalaSaved'));
+  });
+  document.getElementById('open-makeup-quiz-btn')?.addEventListener('click', () => {
+    document.dispatchEvent(new CustomEvent('makeupSaved'));
+  });
+
+  // Creative Journal (saved separately per profile)
+  const form = document.getElementById('journal-form');
+  const titleInput = document.getElementById('journal-title');
+  const textInput = document.getElementById('journal-text');
+  const listEl = document.getElementById('journal-list');
+  const countEl = document.getElementById('journal-count');
+  if (!form || !listEl) return;
+
+  function journalKey() {
+    return `creativeStudio_${getActiveProfile()}_journal`;
+  }
+
+  function loadEntries() {
+    try {
+      const raw = localStorage.getItem(journalKey());
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveEntries(items) {
+    localStorage.setItem(journalKey(), JSON.stringify(items));
+  }
+
+  function renderJournal() {
+    const items = loadEntries();
+    if (countEl) countEl.textContent = `${items.length} ${items.length === 1 ? 'entry' : 'entries'}`;
+    listEl.innerHTML = '';
+
+    if (items.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'gallery-empty';
+      empty.textContent = 'No journal entries yet. Write about your creative session above!';
+      listEl.appendChild(empty);
+      return;
+    }
+
+    items.slice().reverse().forEach((entry) => {
+      const card = document.createElement('div');
+      card.className = 'journal-entry';
+
+      const head = document.createElement('div');
+      head.className = 'journal-entry-head';
+      const title = document.createElement('strong');
+      title.textContent = entry.title;
+      const date = document.createElement('span');
+      date.className = 'hint';
+      date.style.margin = '0';
+      date.textContent = entry.date;
+      head.append(title, date);
+
+      const body = document.createElement('p');
+      body.style.fontSize = '0.92rem';
+      body.style.color = 'var(--text)';
+      body.textContent = entry.text;
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'chip-btn';
+      delBtn.style.alignSelf = 'flex-end';
+      delBtn.textContent = 'Delete';
+      delBtn.addEventListener('click', () => {
+        saveEntries(loadEntries().filter((e) => e.id !== entry.id));
+        renderJournal();
+      });
+
+      card.append(head, body, delBtn);
+      listEl.appendChild(card);
+    });
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const title = titleInput.value.trim();
+    const text = textInput.value.trim();
+    if (!title || !text) return;
+    const items = loadEntries();
+    items.push({
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      title,
+      text,
+      date: new Date().toLocaleString(),
+    });
+    saveEntries(items);
+    titleInput.value = '';
+    textInput.value = '';
+    renderJournal();
+  });
+
+  document.querySelector('.tab[data-tab="journal"]')?.addEventListener('click', renderJournal);
+  document.addEventListener('profileChanged', renderJournal);
+  renderJournal();
+})();
+
+// ============================================================
 // 12. DAILY NEW DESIGNS CHALLENGE (Prompt 23)
 // ============================================================
 (function initDailyChallenge() {
@@ -3501,4 +3858,123 @@ document.addEventListener('keydown', (e) => {
   document.addEventListener('profileChanged', updateStatuses);
 
   updateStatuses();
+})();
+
+// ============================================================
+// 16. HUB NAVIGATION, JOURNAL & QUIZ PAGE LAUNCHERS (Prompt 29)
+// ============================================================
+(function initHubPages() {
+  // Quick-jump buttons on Home & Hobbies pages
+  document.addEventListener('click', (e) => {
+    const goBtn = e.target.closest('[data-go-tab]');
+    if (!goBtn) return;
+    const target = goBtn.dataset.goTab;
+    document.querySelector(`.tab[data-tab="${target}"]`)?.click();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  // Separate quiz launcher buttons on the Quiz page
+  document.getElementById('open-drawing-quiz-btn')?.addEventListener('click', () => {
+    document.dispatchEvent(new CustomEvent('drawingSaved'));
+  });
+  document.getElementById('open-mandala-quiz-btn')?.addEventListener('click', () => {
+    document.dispatchEvent(new CustomEvent('mandalaSaved'));
+  });
+  document.getElementById('open-makeup-quiz-btn')?.addEventListener('click', () => {
+    document.dispatchEvent(new CustomEvent('makeupSaved'));
+  });
+
+  // Creative Journal (saved separately per profile)
+  const form = document.getElementById('journal-form');
+  const titleInput = document.getElementById('journal-title');
+  const textInput = document.getElementById('journal-text');
+  const listEl = document.getElementById('journal-list');
+  const countEl = document.getElementById('journal-count');
+  if (!form || !listEl) return;
+
+  function journalKey() {
+    return `creativeStudio_${getActiveProfile()}_journal`;
+  }
+
+  function loadEntries() {
+    try {
+      const raw = localStorage.getItem(journalKey());
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveEntries(items) {
+    localStorage.setItem(journalKey(), JSON.stringify(items));
+  }
+
+  function renderJournal() {
+    const items = loadEntries();
+    if (countEl) countEl.textContent = `${items.length} ${items.length === 1 ? 'entry' : 'entries'}`;
+    listEl.innerHTML = '';
+
+    if (items.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'gallery-empty';
+      empty.textContent = 'No journal entries yet. Write about your creative session above!';
+      listEl.appendChild(empty);
+      return;
+    }
+
+    items.slice().reverse().forEach((entry) => {
+      const card = document.createElement('div');
+      card.className = 'journal-entry';
+
+      const head = document.createElement('div');
+      head.className = 'journal-entry-head';
+      const title = document.createElement('strong');
+      title.textContent = entry.title;
+      const date = document.createElement('span');
+      date.className = 'hint';
+      date.style.margin = '0';
+      date.textContent = entry.date;
+      head.append(title, date);
+
+      const body = document.createElement('p');
+      body.style.fontSize = '0.92rem';
+      body.style.color = 'var(--text)';
+      body.textContent = entry.text;
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'chip-btn';
+      delBtn.style.alignSelf = 'flex-end';
+      delBtn.textContent = 'Delete';
+      delBtn.addEventListener('click', () => {
+        saveEntries(loadEntries().filter((e) => e.id !== entry.id));
+        renderJournal();
+      });
+
+      card.append(head, body, delBtn);
+      listEl.appendChild(card);
+    });
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const title = titleInput.value.trim();
+    const text = textInput.value.trim();
+    if (!title || !text) return;
+    const items = loadEntries();
+    items.push({
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      title,
+      text,
+      date: new Date().toLocaleString(),
+    });
+    saveEntries(items);
+    titleInput.value = '';
+    textInput.value = '';
+    renderJournal();
+  });
+
+  document.querySelector('.tab[data-tab="journal"]')?.addEventListener('click', renderJournal);
+  document.addEventListener('profileChanged', renderJournal);
+  renderJournal();
 })();

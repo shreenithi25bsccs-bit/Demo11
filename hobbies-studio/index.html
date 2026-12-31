@@ -13,6 +13,12 @@
       <h1>Creative Studio</h1>
     </div>
     <nav class="tabs" role="tablist" aria-label="Hobbies">
+      <button class="tab" data-tab="home" role="tab" aria-selected="false">
+        <span class="tab-icon">🏠</span> Home
+      </button>
+      <button class="tab" data-tab="hobbies" role="tab" aria-selected="false">
+        <span class="tab-icon">🎨</span> Hobbies
+      </button>
       <button class="tab active" data-tab="drawing" role="tab" aria-selected="true">
         <span class="tab-icon">✏️</span> Drawing
       </button>
@@ -24,6 +30,12 @@
       </button>
       <button class="tab" data-tab="gallery" role="tab" aria-selected="false">
         <span class="tab-icon">🖼️</span> My Gallery
+      </button>
+      <button class="tab" data-tab="journal" role="tab" aria-selected="false">
+        <span class="tab-icon">📓</span> Journal
+      </button>
+      <button class="tab" data-tab="quiz" role="tab" aria-selected="false">
+        <span class="tab-icon">📝</span> Quiz
       </button>
       <button class="tab" data-tab="progress" role="tab" aria-selected="false">
         <span class="tab-icon">📊</span> Progress
@@ -84,6 +96,156 @@
           <button type="button" class="chip-btn" data-mood="Normal">🙂 Normal</button>
           <button type="button" class="chip-btn" data-mood="Bored">😐 Bored</button>
           <button type="button" class="chip-btn" data-mood="Tired">😴 Tired</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOME PAGE (Prompt 29) -->
+    <section id="panel-home" class="panel gallery-page" role="tabpanel">
+      <div class="gallery-page-inner">
+        <div class="home-hero">
+          <h2>Welcome to Creative Studio ✨</h2>
+          <p class="hint">Pick a hobby, create something joyful, save it to My Gallery, reflect in your Journal, take the Quiz, and track your Progress.</p>
+          <div class="home-quick-btns">
+            <button type="button" class="action-btn primary" data-go-tab="hobbies">Explore All 6 Hobbies</button>
+            <button type="button" class="action-btn" data-go-tab="gallery">Open My Gallery</button>
+            <button type="button" class="action-btn" data-go-tab="quiz">Take a Quiz</button>
+            <button type="button" class="action-btn" data-go-tab="journal">Write in Journal</button>
+            <button type="button" class="action-btn" data-go-tab="progress">View Progress</button>
+          </div>
+        </div>
+        <div class="hub-grid">
+          <div class="hobby-progress-card">
+            <h3>✏️ Drawing</h3>
+            <p class="hint" style="margin:0;">Freehand sketching with pencil, brush, marker &amp; eraser.</p>
+            <button type="button" class="chip-btn" data-go-tab="drawing">Open Drawing</button>
+          </div>
+          <div class="hobby-progress-card">
+            <h3>🌸 Mandala Art</h3>
+            <p class="hint" style="margin:0;">Relaxing click-to-fill Lotus, Starburst &amp; Floral Lace designs.</p>
+            <button type="button" class="chip-btn" data-go-tab="mandala">Open Mandala Art</button>
+          </div>
+          <div class="hobby-progress-card">
+            <h3>💄 Makeup Artist</h3>
+            <p class="hint" style="margin:0;">Fun face template with lipstick, eyeshadow, blush &amp; shimmer.</p>
+            <button type="button" class="chip-btn" data-go-tab="makeup">Open Makeup Artist</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOBBIES PAGE (Prompt 29) -->
+    <section id="panel-hobbies" class="panel gallery-page" role="tabpanel">
+      <div class="gallery-page-inner">
+        <div class="gallery-page-hero">
+          <div>
+            <h2>All Hobbies</h2>
+            <p class="hint">Choose any hobby to start creating or take its matching quiz.</p>
+          </div>
+        </div>
+        <div class="hub-grid">
+          <div class="hobby-progress-card">
+            <h3>✏️ Drawing</h3>
+            <p class="hint" style="margin:0;">Sketch freely, save to My Gallery &amp; take the Drawing quiz.</p>
+            <div class="btn-row">
+              <button type="button" class="action-btn primary" data-go-tab="drawing">Start</button>
+              <button type="button" class="chip-btn" data-go-tab="quiz">Quiz</button>
+            </div>
+          </div>
+          <div class="hobby-progress-card">
+            <h3>🌸 Mandala Art</h3>
+            <p class="hint" style="margin:0;">Color symmetric patterns, save &amp; take the Mandala quiz.</p>
+            <div class="btn-row">
+              <button type="button" class="action-btn primary" data-go-tab="mandala">Start</button>
+              <button type="button" class="chip-btn" data-go-tab="quiz">Quiz</button>
+            </div>
+          </div>
+          <div class="hobby-progress-card">
+            <h3>💄 Makeup Artist</h3>
+            <p class="hint" style="margin:0;">Style creative looks, save &amp; take the Makeup quiz.</p>
+            <div class="btn-row">
+              <button type="button" class="action-btn primary" data-go-tab="makeup">Start</button>
+              <button type="button" class="chip-btn" data-go-tab="quiz">Quiz</button>
+            </div>
+          </div>
+          <div class="hobby-progress-card">
+            <h3>🛏️ Dream Room Designer</h3>
+            <p class="hint" style="margin:0;">Share your favorite room style, colors &amp; cozy decor.</p>
+            <button type="button" class="action-btn primary" data-open-extra-quiz="room">Take Room Quiz</button>
+          </div>
+          <div class="hobby-progress-card">
+            <h3>🌷 Garden Creator</h3>
+            <p class="hint" style="margin:0;">Explore relaxing flower themes &amp; garden decorations.</p>
+            <button type="button" class="action-btn primary" data-open-extra-quiz="garden">Take Garden Quiz</button>
+          </div>
+          <div class="hobby-progress-card">
+            <h3>🐶 Cute Pet Creator</h3>
+            <p class="hint" style="margin:0;">Pick your favorite pet, fur colors &amp; cute accessories.</p>
+            <button type="button" class="action-btn primary" data-open-extra-quiz="pet">Take Pet Quiz</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- JOURNAL PAGE (Prompt 29) -->
+    <section id="panel-journal" class="panel gallery-page" role="tabpanel">
+      <div class="gallery-page-inner">
+        <div class="gallery-page-hero">
+          <div>
+            <h2>Creative Journal</h2>
+            <p class="hint">Write down how your hobby session made you feel. Saved privately per profile.</p>
+          </div>
+          <span class="stage-status" id="journal-count">0 entries</span>
+        </div>
+        <form id="journal-form" class="journal-form">
+          <input type="text" id="journal-title" class="journal-input" placeholder="Entry title (e.g., Sunset Mandala Session)" required />
+          <textarea id="journal-text" class="journal-textarea" rows="4" placeholder="Write your thoughts, favorite colors, or ideas for next time..." required></textarea>
+          <button type="submit" class="action-btn primary" style="width: auto; padding: 10px 22px;">Save Journal Entry</button>
+        </form>
+        <div class="journal-list" id="journal-list"></div>
+      </div>
+    </section>
+
+    <!-- QUIZ PAGE (Prompt 29) -->
+    <section id="panel-quiz" class="panel gallery-page" role="tabpanel">
+      <div class="gallery-page-inner">
+        <div class="gallery-page-hero">
+          <div>
+            <h2>Hobby Quizzes</h2>
+            <p class="hint">Separate quizzes for all 6 hobbies. Pick the hobby you finished and share your feedback!</p>
+          </div>
+        </div>
+        <div class="hub-grid">
+          <div class="hobby-progress-card">
+            <h3>✏️ Drawing Quiz</h3>
+            <p class="hint" style="margin:0;">How did you feel while drawing?</p>
+            <button type="button" class="action-btn primary" id="open-drawing-quiz-btn">Take Drawing Quiz</button>
+          </div>
+          <div class="hobby-progress-card">
+            <h3>🌸 Mandala Art Quiz</h3>
+            <p class="hint" style="margin:0;">Color choices, relaxation &amp; enjoyment.</p>
+            <button type="button" class="action-btn primary" id="open-mandala-quiz-btn">Take Mandala Quiz</button>
+          </div>
+          <div class="hobby-progress-card">
+            <h3>💄 Makeup Artist Quiz</h3>
+            <p class="hint" style="margin:0;">Was creating your look fun &amp; easy?</p>
+            <button type="button" class="action-btn primary" id="open-makeup-quiz-btn">Take Makeup Quiz</button>
+          </div>
+          <div class="hobby-progress-card">
+            <h3>🛏️ Dream Room Designer Quiz</h3>
+            <p class="hint" style="margin:0;">6-question feedback quiz.</p>
+            <button type="button" class="action-btn primary" data-open-extra-quiz="room">Take Room Quiz</button>
+          </div>
+          <div class="hobby-progress-card">
+            <h3>🌷 Garden Creator Quiz</h3>
+            <p class="hint" style="margin:0;">6-question feedback quiz.</p>
+            <button type="button" class="action-btn primary" data-open-extra-quiz="garden">Take Garden Quiz</button>
+          </div>
+          <div class="hobby-progress-card">
+            <h3>🐶 Cute Pet Creator Quiz</h3>
+            <p class="hint" style="margin:0;">6-question feedback quiz.</p>
+            <button type="button" class="action-btn primary" data-open-extra-quiz="pet">Take Pet Quiz</button>
+          </div>
         </div>
       </div>
     </section>
