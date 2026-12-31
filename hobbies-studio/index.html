@@ -160,40 +160,49 @@
             <h3>✏️ Drawing</h3>
             <p class="hint" style="margin:0;">Sketch freely, save to My Gallery &amp; take the Drawing quiz.</p>
             <div class="btn-row">
-              <button type="button" class="action-btn primary" data-go-tab="drawing">Start</button>
-              <button type="button" class="chip-btn" data-go-tab="quiz">Quiz</button>
+              <button type="button" class="action-btn primary" data-open-hobby-detail="drawing">7-Day &amp; Starter</button>
+              <button type="button" class="chip-btn" data-go-tab="drawing">Start</button>
             </div>
           </div>
           <div class="hobby-progress-card">
             <h3>🌸 Mandala Art</h3>
             <p class="hint" style="margin:0;">Color symmetric patterns, save &amp; take the Mandala quiz.</p>
             <div class="btn-row">
-              <button type="button" class="action-btn primary" data-go-tab="mandala">Start</button>
-              <button type="button" class="chip-btn" data-go-tab="quiz">Quiz</button>
+              <button type="button" class="action-btn primary" data-open-hobby-detail="mandala">7-Day &amp; Starter</button>
+              <button type="button" class="chip-btn" data-go-tab="mandala">Start</button>
             </div>
           </div>
           <div class="hobby-progress-card">
             <h3>💄 Makeup Artist</h3>
             <p class="hint" style="margin:0;">Style creative looks, save &amp; take the Makeup quiz.</p>
             <div class="btn-row">
-              <button type="button" class="action-btn primary" data-go-tab="makeup">Start</button>
-              <button type="button" class="chip-btn" data-go-tab="quiz">Quiz</button>
+              <button type="button" class="action-btn primary" data-open-hobby-detail="makeup">7-Day &amp; Starter</button>
+              <button type="button" class="chip-btn" data-go-tab="makeup">Start</button>
             </div>
           </div>
           <div class="hobby-progress-card">
             <h3>🛏️ Dream Room Designer</h3>
             <p class="hint" style="margin:0;">Share your favorite room style, colors &amp; cozy decor.</p>
-            <button type="button" class="action-btn primary" data-open-extra-quiz="room">Take Room Quiz</button>
+            <div class="btn-row">
+              <button type="button" class="action-btn primary" data-open-hobby-detail="room">7-Day &amp; Starter</button>
+              <button type="button" class="chip-btn" data-open-extra-quiz="room">Quiz</button>
+            </div>
           </div>
           <div class="hobby-progress-card">
             <h3>🌷 Garden Creator</h3>
             <p class="hint" style="margin:0;">Explore relaxing flower themes &amp; garden decorations.</p>
-            <button type="button" class="action-btn primary" data-open-extra-quiz="garden">Take Garden Quiz</button>
+            <div class="btn-row">
+              <button type="button" class="action-btn primary" data-open-hobby-detail="garden">7-Day &amp; Starter</button>
+              <button type="button" class="chip-btn" data-open-extra-quiz="garden">Quiz</button>
+            </div>
           </div>
           <div class="hobby-progress-card">
             <h3>🐶 Cute Pet Creator</h3>
             <p class="hint" style="margin:0;">Pick your favorite pet, fur colors &amp; cute accessories.</p>
-            <button type="button" class="action-btn primary" data-open-extra-quiz="pet">Take Pet Quiz</button>
+            <div class="btn-row">
+              <button type="button" class="action-btn primary" data-open-hobby-detail="pet">7-Day &amp; Starter</button>
+              <button type="button" class="chip-btn" data-open-extra-quiz="pet">Quiz</button>
+            </div>
           </div>
         </div>
       </div>
@@ -744,6 +753,39 @@
           <button type="submit" id="eq-modal-submit" class="action-btn primary" style="grid-column: auto;">Submit</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Hobby Detail Modal: 7-Day Challenge + Starter List -->
+  <div id="hobby-detail-modal" class="artwork-modal" role="dialog" aria-modal="true" aria-labelledby="hd-title" hidden>
+    <div class="artwork-modal-backdrop" id="hd-backdrop"></div>
+    <div class="artwork-modal-content quiz-modal-content" style="max-width: 560px;">
+      <div class="artwork-modal-header">
+        <div>
+          <h3 id="hd-title">Hobby Details</h3>
+          <p class="hint" style="margin-top: 2px;">Tick off your 7-Day Challenge &amp; check the Starter List before starting.</p>
+        </div>
+        <button type="button" id="hd-close" class="chip-btn" aria-label="Close hobby details">✕</button>
+      </div>
+      <div class="quiz-body" style="overflow-y: auto; max-height: 70vh;">
+        <div class="control-group">
+          <div class="challenge7-card-head">
+            <label style="margin: 0;">🔥 7-Day Challenge</label>
+            <span class="stage-status" id="hd-day-badge">0 / 7</span>
+          </div>
+          <div id="hd-days" class="challenge7-days"></div>
+        </div>
+
+        <div class="control-group">
+          <label>📋 Starter List</label>
+          <ul id="hd-starter" class="starter-list"></ul>
+        </div>
+
+        <div class="quiz-actions">
+          <button type="button" id="hd-done" class="action-btn">Close</button>
+          <button type="button" id="hd-start" class="action-btn primary" style="grid-column: auto;">Start Activity →</button>
+        </div>
+      </div>
     </div>
   </div>
 

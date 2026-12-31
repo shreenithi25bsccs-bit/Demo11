@@ -2568,6 +2568,234 @@ document.addEventListener('keydown', (e) => {
 })();
 
 // ============================================================
+// 18. HOBBY DETAIL MODAL: 7-DAY CHALLENGE + STARTER LIST
+// ============================================================
+(function initHobbyDetailModal() {
+  const modal = document.getElementById('hobby-detail-modal');
+  const backdrop = document.getElementById('hd-backdrop');
+  const closeBtn = document.getElementById('hd-close');
+  const doneBtn = document.getElementById('hd-done');
+  const startBtn = document.getElementById('hd-start');
+  const titleEl = document.getElementById('hd-title');
+  const badgeEl = document.getElementById('hd-day-badge');
+  const daysEl = document.getElementById('hd-days');
+  const starterEl = document.getElementById('hd-starter');
+  if (!modal || !daysEl || !starterEl) return;
+
+  const DATA = {
+    drawing: {
+      title: '✏️ Drawing',
+      tab: 'drawing',
+      days: [
+        'Day 1: Sketch a simple flower',
+        'Day 2: Draw your favorite fruit',
+        'Day 3: Doodle a cozy window',
+        'Day 4: Create a night sky & moon',
+        'Day 5: Sketch a butterfly',
+        'Day 6: Try a sunset landscape',
+        'Day 7: Free creative masterpiece',
+      ],
+      starter: [
+        'Start with the Pencil tool for light outlines',
+        'Pick 2–3 favorite colors from the palette',
+        'Use Brush & Opacity for soft shading',
+        'Click Save to Gallery when finished',
+      ],
+    },
+    mandala: {
+      title: '🌸 Mandala Art',
+      tab: 'mandala',
+      days: [
+        'Day 1: Color Lotus in pink & gold',
+        'Day 2: Try Starburst in cool blues',
+        'Day 3: Floral Lace with pastels',
+        'Day 4: Use only 3 matching colors',
+        'Day 5: Rainbow ring mandala',
+        'Day 6: Warm autumn shades',
+        'Day 7: Your own dream palette',
+      ],
+      starter: [
+        'Choose Lotus Bloom, Starburst, or Floral Lace',
+        'Keep "Fill matching ring" ON for quick symmetry',
+        'Right-click any petal to erase its color',
+        'Save to Gallery to keep your finished mandala',
+      ],
+    },
+    makeup: {
+      title: '💄 Makeup Artist',
+      tab: 'makeup',
+      days: [
+        'Day 1: Fresh natural everyday look',
+        'Day 2: Soft peach blush & rose lip',
+        'Day 3: Shimmer gold eyes & liner',
+        'Day 4: Lavender fantasy glam',
+        'Day 5: Bold classic red lip',
+        'Day 6: Sky-blue pop eyeshadow',
+        'Day 7: Party glam with shimmer',
+      ],
+      starter: [
+        'Pick a Skin Tone and Hair Color first',
+        'Try matching Blush and Lipstick shades',
+        'Toggle Shimmer & gloss sparkle for extra glam',
+        'Hit Save to Gallery to keep your look',
+      ],
+    },
+    room: {
+      title: '🛏️ Dream Room Designer',
+      quiz: 'room',
+      days: [
+        'Day 1: Pick a cozy color theme',
+        'Day 2: Choose fairy lights & glow',
+        'Day 3: Plan a reading corner',
+        'Day 4: Add indoor plants',
+        'Day 5: Pick rugs & soft pillows',
+        'Day 6: Design wall art layout',
+        'Day 7: Take the Room quiz!',
+      ],
+      starter: [
+        'Imagine your ideal cozy room colors',
+        'Pick 2–3 must-have decorations',
+        'Write your room idea in the Journal page',
+        'Complete the 6-question Room feedback quiz',
+      ],
+    },
+    garden: {
+      title: '🌷 Garden Creator',
+      quiz: 'garden',
+      days: [
+        'Day 1: Plan a flower meadow',
+        'Day 2: Choose sunflower & rose colors',
+        'Day 3: Add a peaceful stone path',
+        'Day 4: Place a cozy wooden bench',
+        'Day 5: Include a tiny fountain',
+        'Day 6: Add glowing lanterns',
+        'Day 7: Take the Garden quiz!',
+      ],
+      starter: [
+        'Choose your favorite flower color theme',
+        'Pick a calming centerpiece (fountain or bench)',
+        'Note your dream garden layout in Journal',
+        'Complete the 6-question Garden quiz',
+      ],
+    },
+    pet: {
+      title: '🐶 Cute Pet Creator',
+      quiz: 'pet',
+      days: [
+        'Day 1: Design a playful puppy',
+        'Day 2: Imagine a fluffy kitten',
+        'Day 3: Pick pastel fur colors',
+        'Day 4: Add a cute bow tie',
+        'Day 5: Try a flower crown',
+        'Day 6: Style a tiny hat & collar',
+        'Day 7: Take the Cute Pet quiz!',
+      ],
+      starter: [
+        'Choose your favorite pet (puppy, kitten, bunny)',
+        'Pick cute fur colors & a fun accessory',
+        'Name your pet in your Journal page',
+        'Complete the 6-question Cute Pet quiz',
+      ],
+    },
+  };
+
+  let activeKey = 'drawing';
+
+  function storageKey() {
+    return `creativeStudio_${getActiveProfile()}_sevenDayChallenge`;
+  }
+
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(storageKey());
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveProgress(data) {
+    localStorage.setItem(storageKey(), JSON.stringify(data));
+  }
+
+  function renderModal(key) {
+    const cfg = DATA[key];
+    if (!cfg) return;
+    activeKey = key;
+    titleEl.textContent = cfg.title;
+
+    const allData = loadProgress();
+    const checkedMap = allData[key] || {};
+    let doneCount = 0;
+
+    daysEl.innerHTML = '';
+    cfg.days.forEach((text, idx) => {
+      const isDone = Boolean(checkedMap[idx]);
+      if (isDone) doneCount += 1;
+      const label = document.createElement('label');
+      label.className = 'challenge7-day' + (isDone ? ' done' : '');
+
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = isDone;
+      cb.addEventListener('change', () => {
+        const fresh = loadProgress();
+        if (!fresh[key]) fresh[key] = {};
+        fresh[key][idx] = cb.checked;
+        saveProgress(fresh);
+        renderModal(key);
+        document.dispatchEvent(new CustomEvent('profileChanged'));
+      });
+
+      const span = document.createElement('span');
+      span.textContent = text;
+      label.append(cb, span);
+      daysEl.appendChild(label);
+    });
+
+    badgeEl.textContent = `${doneCount} / 7`;
+
+    starterEl.innerHTML = '';
+    cfg.starter.forEach((item) => {
+      const li = document.createElement('li');
+      li.textContent = `• ${item}`;
+      starterEl.appendChild(li);
+    });
+
+    startBtn.textContent = cfg.tab ? 'Start Activity →' : 'Take 6-Q Quiz →';
+    modal.hidden = false;
+  }
+
+  function closeModal() {
+    modal.hidden = true;
+  }
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-open-hobby-detail]');
+    if (btn) renderModal(btn.dataset.openHobbyDetail);
+  });
+
+  startBtn.addEventListener('click', () => {
+    const cfg = DATA[activeKey];
+    closeModal();
+    if (!cfg) return;
+    if (cfg.tab) {
+      document.querySelector(`.tab[data-tab="${cfg.tab}"]`)?.click();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (cfg.quiz) {
+      document.querySelector(`[data-open-extra-quiz="${cfg.quiz}"]`)?.click();
+    }
+  });
+
+  closeBtn.addEventListener('click', closeModal);
+  doneBtn.addEventListener('click', closeModal);
+  backdrop.addEventListener('click', closeModal);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.hidden) closeModal();
+  });
+})();
+
+// ============================================================
 // 12. DAILY NEW DESIGNS CHALLENGE (Prompt 23)
 // ============================================================
 (function initDailyChallenge() {
@@ -3178,6 +3406,234 @@ document.addEventListener('keydown', (e) => {
 
   document.addEventListener('profileChanged', render);
   render();
+})();
+
+// ============================================================
+// 18. HOBBY DETAIL MODAL: 7-DAY CHALLENGE + STARTER LIST
+// ============================================================
+(function initHobbyDetailModal() {
+  const modal = document.getElementById('hobby-detail-modal');
+  const backdrop = document.getElementById('hd-backdrop');
+  const closeBtn = document.getElementById('hd-close');
+  const doneBtn = document.getElementById('hd-done');
+  const startBtn = document.getElementById('hd-start');
+  const titleEl = document.getElementById('hd-title');
+  const badgeEl = document.getElementById('hd-day-badge');
+  const daysEl = document.getElementById('hd-days');
+  const starterEl = document.getElementById('hd-starter');
+  if (!modal || !daysEl || !starterEl) return;
+
+  const DATA = {
+    drawing: {
+      title: '✏️ Drawing',
+      tab: 'drawing',
+      days: [
+        'Day 1: Sketch a simple flower',
+        'Day 2: Draw your favorite fruit',
+        'Day 3: Doodle a cozy window',
+        'Day 4: Create a night sky & moon',
+        'Day 5: Sketch a butterfly',
+        'Day 6: Try a sunset landscape',
+        'Day 7: Free creative masterpiece',
+      ],
+      starter: [
+        'Start with the Pencil tool for light outlines',
+        'Pick 2–3 favorite colors from the palette',
+        'Use Brush & Opacity for soft shading',
+        'Click Save to Gallery when finished',
+      ],
+    },
+    mandala: {
+      title: '🌸 Mandala Art',
+      tab: 'mandala',
+      days: [
+        'Day 1: Color Lotus in pink & gold',
+        'Day 2: Try Starburst in cool blues',
+        'Day 3: Floral Lace with pastels',
+        'Day 4: Use only 3 matching colors',
+        'Day 5: Rainbow ring mandala',
+        'Day 6: Warm autumn shades',
+        'Day 7: Your own dream palette',
+      ],
+      starter: [
+        'Choose Lotus Bloom, Starburst, or Floral Lace',
+        'Keep "Fill matching ring" ON for quick symmetry',
+        'Right-click any petal to erase its color',
+        'Save to Gallery to keep your finished mandala',
+      ],
+    },
+    makeup: {
+      title: '💄 Makeup Artist',
+      tab: 'makeup',
+      days: [
+        'Day 1: Fresh natural everyday look',
+        'Day 2: Soft peach blush & rose lip',
+        'Day 3: Shimmer gold eyes & liner',
+        'Day 4: Lavender fantasy glam',
+        'Day 5: Bold classic red lip',
+        'Day 6: Sky-blue pop eyeshadow',
+        'Day 7: Party glam with shimmer',
+      ],
+      starter: [
+        'Pick a Skin Tone and Hair Color first',
+        'Try matching Blush and Lipstick shades',
+        'Toggle Shimmer & gloss sparkle for extra glam',
+        'Hit Save to Gallery to keep your look',
+      ],
+    },
+    room: {
+      title: '🛏️ Dream Room Designer',
+      quiz: 'room',
+      days: [
+        'Day 1: Pick a cozy color theme',
+        'Day 2: Choose fairy lights & glow',
+        'Day 3: Plan a reading corner',
+        'Day 4: Add indoor plants',
+        'Day 5: Pick rugs & soft pillows',
+        'Day 6: Design wall art layout',
+        'Day 7: Take the Room quiz!',
+      ],
+      starter: [
+        'Imagine your ideal cozy room colors',
+        'Pick 2–3 must-have decorations',
+        'Write your room idea in the Journal page',
+        'Complete the 6-question Room feedback quiz',
+      ],
+    },
+    garden: {
+      title: '🌷 Garden Creator',
+      quiz: 'garden',
+      days: [
+        'Day 1: Plan a flower meadow',
+        'Day 2: Choose sunflower & rose colors',
+        'Day 3: Add a peaceful stone path',
+        'Day 4: Place a cozy wooden bench',
+        'Day 5: Include a tiny fountain',
+        'Day 6: Add glowing lanterns',
+        'Day 7: Take the Garden quiz!',
+      ],
+      starter: [
+        'Choose your favorite flower color theme',
+        'Pick a calming centerpiece (fountain or bench)',
+        'Note your dream garden layout in Journal',
+        'Complete the 6-question Garden quiz',
+      ],
+    },
+    pet: {
+      title: '🐶 Cute Pet Creator',
+      quiz: 'pet',
+      days: [
+        'Day 1: Design a playful puppy',
+        'Day 2: Imagine a fluffy kitten',
+        'Day 3: Pick pastel fur colors',
+        'Day 4: Add a cute bow tie',
+        'Day 5: Try a flower crown',
+        'Day 6: Style a tiny hat & collar',
+        'Day 7: Take the Cute Pet quiz!',
+      ],
+      starter: [
+        'Choose your favorite pet (puppy, kitten, bunny)',
+        'Pick cute fur colors & a fun accessory',
+        'Name your pet in your Journal page',
+        'Complete the 6-question Cute Pet quiz',
+      ],
+    },
+  };
+
+  let activeKey = 'drawing';
+
+  function storageKey() {
+    return `creativeStudio_${getActiveProfile()}_sevenDayChallenge`;
+  }
+
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(storageKey());
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveProgress(data) {
+    localStorage.setItem(storageKey(), JSON.stringify(data));
+  }
+
+  function renderModal(key) {
+    const cfg = DATA[key];
+    if (!cfg) return;
+    activeKey = key;
+    titleEl.textContent = cfg.title;
+
+    const allData = loadProgress();
+    const checkedMap = allData[key] || {};
+    let doneCount = 0;
+
+    daysEl.innerHTML = '';
+    cfg.days.forEach((text, idx) => {
+      const isDone = Boolean(checkedMap[idx]);
+      if (isDone) doneCount += 1;
+      const label = document.createElement('label');
+      label.className = 'challenge7-day' + (isDone ? ' done' : '');
+
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = isDone;
+      cb.addEventListener('change', () => {
+        const fresh = loadProgress();
+        if (!fresh[key]) fresh[key] = {};
+        fresh[key][idx] = cb.checked;
+        saveProgress(fresh);
+        renderModal(key);
+        document.dispatchEvent(new CustomEvent('profileChanged'));
+      });
+
+      const span = document.createElement('span');
+      span.textContent = text;
+      label.append(cb, span);
+      daysEl.appendChild(label);
+    });
+
+    badgeEl.textContent = `${doneCount} / 7`;
+
+    starterEl.innerHTML = '';
+    cfg.starter.forEach((item) => {
+      const li = document.createElement('li');
+      li.textContent = `• ${item}`;
+      starterEl.appendChild(li);
+    });
+
+    startBtn.textContent = cfg.tab ? 'Start Activity →' : 'Take 6-Q Quiz →';
+    modal.hidden = false;
+  }
+
+  function closeModal() {
+    modal.hidden = true;
+  }
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-open-hobby-detail]');
+    if (btn) renderModal(btn.dataset.openHobbyDetail);
+  });
+
+  startBtn.addEventListener('click', () => {
+    const cfg = DATA[activeKey];
+    closeModal();
+    if (!cfg) return;
+    if (cfg.tab) {
+      document.querySelector(`.tab[data-tab="${cfg.tab}"]`)?.click();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (cfg.quiz) {
+      document.querySelector(`[data-open-extra-quiz="${cfg.quiz}"]`)?.click();
+    }
+  });
+
+  closeBtn.addEventListener('click', closeModal);
+  doneBtn.addEventListener('click', closeModal);
+  backdrop.addEventListener('click', closeModal);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.hidden) closeModal();
+  });
 })();
 
 // ============================================================
@@ -4039,6 +4495,234 @@ document.addEventListener('keydown', (e) => {
 })();
 
 // ============================================================
+// 18. HOBBY DETAIL MODAL: 7-DAY CHALLENGE + STARTER LIST
+// ============================================================
+(function initHobbyDetailModal() {
+  const modal = document.getElementById('hobby-detail-modal');
+  const backdrop = document.getElementById('hd-backdrop');
+  const closeBtn = document.getElementById('hd-close');
+  const doneBtn = document.getElementById('hd-done');
+  const startBtn = document.getElementById('hd-start');
+  const titleEl = document.getElementById('hd-title');
+  const badgeEl = document.getElementById('hd-day-badge');
+  const daysEl = document.getElementById('hd-days');
+  const starterEl = document.getElementById('hd-starter');
+  if (!modal || !daysEl || !starterEl) return;
+
+  const DATA = {
+    drawing: {
+      title: '✏️ Drawing',
+      tab: 'drawing',
+      days: [
+        'Day 1: Sketch a simple flower',
+        'Day 2: Draw your favorite fruit',
+        'Day 3: Doodle a cozy window',
+        'Day 4: Create a night sky & moon',
+        'Day 5: Sketch a butterfly',
+        'Day 6: Try a sunset landscape',
+        'Day 7: Free creative masterpiece',
+      ],
+      starter: [
+        'Start with the Pencil tool for light outlines',
+        'Pick 2–3 favorite colors from the palette',
+        'Use Brush & Opacity for soft shading',
+        'Click Save to Gallery when finished',
+      ],
+    },
+    mandala: {
+      title: '🌸 Mandala Art',
+      tab: 'mandala',
+      days: [
+        'Day 1: Color Lotus in pink & gold',
+        'Day 2: Try Starburst in cool blues',
+        'Day 3: Floral Lace with pastels',
+        'Day 4: Use only 3 matching colors',
+        'Day 5: Rainbow ring mandala',
+        'Day 6: Warm autumn shades',
+        'Day 7: Your own dream palette',
+      ],
+      starter: [
+        'Choose Lotus Bloom, Starburst, or Floral Lace',
+        'Keep "Fill matching ring" ON for quick symmetry',
+        'Right-click any petal to erase its color',
+        'Save to Gallery to keep your finished mandala',
+      ],
+    },
+    makeup: {
+      title: '💄 Makeup Artist',
+      tab: 'makeup',
+      days: [
+        'Day 1: Fresh natural everyday look',
+        'Day 2: Soft peach blush & rose lip',
+        'Day 3: Shimmer gold eyes & liner',
+        'Day 4: Lavender fantasy glam',
+        'Day 5: Bold classic red lip',
+        'Day 6: Sky-blue pop eyeshadow',
+        'Day 7: Party glam with shimmer',
+      ],
+      starter: [
+        'Pick a Skin Tone and Hair Color first',
+        'Try matching Blush and Lipstick shades',
+        'Toggle Shimmer & gloss sparkle for extra glam',
+        'Hit Save to Gallery to keep your look',
+      ],
+    },
+    room: {
+      title: '🛏️ Dream Room Designer',
+      quiz: 'room',
+      days: [
+        'Day 1: Pick a cozy color theme',
+        'Day 2: Choose fairy lights & glow',
+        'Day 3: Plan a reading corner',
+        'Day 4: Add indoor plants',
+        'Day 5: Pick rugs & soft pillows',
+        'Day 6: Design wall art layout',
+        'Day 7: Take the Room quiz!',
+      ],
+      starter: [
+        'Imagine your ideal cozy room colors',
+        'Pick 2–3 must-have decorations',
+        'Write your room idea in the Journal page',
+        'Complete the 6-question Room feedback quiz',
+      ],
+    },
+    garden: {
+      title: '🌷 Garden Creator',
+      quiz: 'garden',
+      days: [
+        'Day 1: Plan a flower meadow',
+        'Day 2: Choose sunflower & rose colors',
+        'Day 3: Add a peaceful stone path',
+        'Day 4: Place a cozy wooden bench',
+        'Day 5: Include a tiny fountain',
+        'Day 6: Add glowing lanterns',
+        'Day 7: Take the Garden quiz!',
+      ],
+      starter: [
+        'Choose your favorite flower color theme',
+        'Pick a calming centerpiece (fountain or bench)',
+        'Note your dream garden layout in Journal',
+        'Complete the 6-question Garden quiz',
+      ],
+    },
+    pet: {
+      title: '🐶 Cute Pet Creator',
+      quiz: 'pet',
+      days: [
+        'Day 1: Design a playful puppy',
+        'Day 2: Imagine a fluffy kitten',
+        'Day 3: Pick pastel fur colors',
+        'Day 4: Add a cute bow tie',
+        'Day 5: Try a flower crown',
+        'Day 6: Style a tiny hat & collar',
+        'Day 7: Take the Cute Pet quiz!',
+      ],
+      starter: [
+        'Choose your favorite pet (puppy, kitten, bunny)',
+        'Pick cute fur colors & a fun accessory',
+        'Name your pet in your Journal page',
+        'Complete the 6-question Cute Pet quiz',
+      ],
+    },
+  };
+
+  let activeKey = 'drawing';
+
+  function storageKey() {
+    return `creativeStudio_${getActiveProfile()}_sevenDayChallenge`;
+  }
+
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(storageKey());
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveProgress(data) {
+    localStorage.setItem(storageKey(), JSON.stringify(data));
+  }
+
+  function renderModal(key) {
+    const cfg = DATA[key];
+    if (!cfg) return;
+    activeKey = key;
+    titleEl.textContent = cfg.title;
+
+    const allData = loadProgress();
+    const checkedMap = allData[key] || {};
+    let doneCount = 0;
+
+    daysEl.innerHTML = '';
+    cfg.days.forEach((text, idx) => {
+      const isDone = Boolean(checkedMap[idx]);
+      if (isDone) doneCount += 1;
+      const label = document.createElement('label');
+      label.className = 'challenge7-day' + (isDone ? ' done' : '');
+
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = isDone;
+      cb.addEventListener('change', () => {
+        const fresh = loadProgress();
+        if (!fresh[key]) fresh[key] = {};
+        fresh[key][idx] = cb.checked;
+        saveProgress(fresh);
+        renderModal(key);
+        document.dispatchEvent(new CustomEvent('profileChanged'));
+      });
+
+      const span = document.createElement('span');
+      span.textContent = text;
+      label.append(cb, span);
+      daysEl.appendChild(label);
+    });
+
+    badgeEl.textContent = `${doneCount} / 7`;
+
+    starterEl.innerHTML = '';
+    cfg.starter.forEach((item) => {
+      const li = document.createElement('li');
+      li.textContent = `• ${item}`;
+      starterEl.appendChild(li);
+    });
+
+    startBtn.textContent = cfg.tab ? 'Start Activity →' : 'Take 6-Q Quiz →';
+    modal.hidden = false;
+  }
+
+  function closeModal() {
+    modal.hidden = true;
+  }
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-open-hobby-detail]');
+    if (btn) renderModal(btn.dataset.openHobbyDetail);
+  });
+
+  startBtn.addEventListener('click', () => {
+    const cfg = DATA[activeKey];
+    closeModal();
+    if (!cfg) return;
+    if (cfg.tab) {
+      document.querySelector(`.tab[data-tab="${cfg.tab}"]`)?.click();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (cfg.quiz) {
+      document.querySelector(`[data-open-extra-quiz="${cfg.quiz}"]`)?.click();
+    }
+  });
+
+  closeBtn.addEventListener('click', closeModal);
+  doneBtn.addEventListener('click', closeModal);
+  backdrop.addEventListener('click', closeModal);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.hidden) closeModal();
+  });
+})();
+
+// ============================================================
 // 12. DAILY NEW DESIGNS CHALLENGE (Prompt 23)
 // ============================================================
 (function initDailyChallenge() {
@@ -4649,4 +5333,232 @@ document.addEventListener('keydown', (e) => {
 
   document.addEventListener('profileChanged', render);
   render();
+})();
+
+// ============================================================
+// 18. HOBBY DETAIL MODAL: 7-DAY CHALLENGE + STARTER LIST
+// ============================================================
+(function initHobbyDetailModal() {
+  const modal = document.getElementById('hobby-detail-modal');
+  const backdrop = document.getElementById('hd-backdrop');
+  const closeBtn = document.getElementById('hd-close');
+  const doneBtn = document.getElementById('hd-done');
+  const startBtn = document.getElementById('hd-start');
+  const titleEl = document.getElementById('hd-title');
+  const badgeEl = document.getElementById('hd-day-badge');
+  const daysEl = document.getElementById('hd-days');
+  const starterEl = document.getElementById('hd-starter');
+  if (!modal || !daysEl || !starterEl) return;
+
+  const DATA = {
+    drawing: {
+      title: '✏️ Drawing',
+      tab: 'drawing',
+      days: [
+        'Day 1: Sketch a simple flower',
+        'Day 2: Draw your favorite fruit',
+        'Day 3: Doodle a cozy window',
+        'Day 4: Create a night sky & moon',
+        'Day 5: Sketch a butterfly',
+        'Day 6: Try a sunset landscape',
+        'Day 7: Free creative masterpiece',
+      ],
+      starter: [
+        'Start with the Pencil tool for light outlines',
+        'Pick 2–3 favorite colors from the palette',
+        'Use Brush & Opacity for soft shading',
+        'Click Save to Gallery when finished',
+      ],
+    },
+    mandala: {
+      title: '🌸 Mandala Art',
+      tab: 'mandala',
+      days: [
+        'Day 1: Color Lotus in pink & gold',
+        'Day 2: Try Starburst in cool blues',
+        'Day 3: Floral Lace with pastels',
+        'Day 4: Use only 3 matching colors',
+        'Day 5: Rainbow ring mandala',
+        'Day 6: Warm autumn shades',
+        'Day 7: Your own dream palette',
+      ],
+      starter: [
+        'Choose Lotus Bloom, Starburst, or Floral Lace',
+        'Keep "Fill matching ring" ON for quick symmetry',
+        'Right-click any petal to erase its color',
+        'Save to Gallery to keep your finished mandala',
+      ],
+    },
+    makeup: {
+      title: '💄 Makeup Artist',
+      tab: 'makeup',
+      days: [
+        'Day 1: Fresh natural everyday look',
+        'Day 2: Soft peach blush & rose lip',
+        'Day 3: Shimmer gold eyes & liner',
+        'Day 4: Lavender fantasy glam',
+        'Day 5: Bold classic red lip',
+        'Day 6: Sky-blue pop eyeshadow',
+        'Day 7: Party glam with shimmer',
+      ],
+      starter: [
+        'Pick a Skin Tone and Hair Color first',
+        'Try matching Blush and Lipstick shades',
+        'Toggle Shimmer & gloss sparkle for extra glam',
+        'Hit Save to Gallery to keep your look',
+      ],
+    },
+    room: {
+      title: '🛏️ Dream Room Designer',
+      quiz: 'room',
+      days: [
+        'Day 1: Pick a cozy color theme',
+        'Day 2: Choose fairy lights & glow',
+        'Day 3: Plan a reading corner',
+        'Day 4: Add indoor plants',
+        'Day 5: Pick rugs & soft pillows',
+        'Day 6: Design wall art layout',
+        'Day 7: Take the Room quiz!',
+      ],
+      starter: [
+        'Imagine your ideal cozy room colors',
+        'Pick 2–3 must-have decorations',
+        'Write your room idea in the Journal page',
+        'Complete the 6-question Room feedback quiz',
+      ],
+    },
+    garden: {
+      title: '🌷 Garden Creator',
+      quiz: 'garden',
+      days: [
+        'Day 1: Plan a flower meadow',
+        'Day 2: Choose sunflower & rose colors',
+        'Day 3: Add a peaceful stone path',
+        'Day 4: Place a cozy wooden bench',
+        'Day 5: Include a tiny fountain',
+        'Day 6: Add glowing lanterns',
+        'Day 7: Take the Garden quiz!',
+      ],
+      starter: [
+        'Choose your favorite flower color theme',
+        'Pick a calming centerpiece (fountain or bench)',
+        'Note your dream garden layout in Journal',
+        'Complete the 6-question Garden quiz',
+      ],
+    },
+    pet: {
+      title: '🐶 Cute Pet Creator',
+      quiz: 'pet',
+      days: [
+        'Day 1: Design a playful puppy',
+        'Day 2: Imagine a fluffy kitten',
+        'Day 3: Pick pastel fur colors',
+        'Day 4: Add a cute bow tie',
+        'Day 5: Try a flower crown',
+        'Day 6: Style a tiny hat & collar',
+        'Day 7: Take the Cute Pet quiz!',
+      ],
+      starter: [
+        'Choose your favorite pet (puppy, kitten, bunny)',
+        'Pick cute fur colors & a fun accessory',
+        'Name your pet in your Journal page',
+        'Complete the 6-question Cute Pet quiz',
+      ],
+    },
+  };
+
+  let activeKey = 'drawing';
+
+  function storageKey() {
+    return `creativeStudio_${getActiveProfile()}_sevenDayChallenge`;
+  }
+
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(storageKey());
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveProgress(data) {
+    localStorage.setItem(storageKey(), JSON.stringify(data));
+  }
+
+  function renderModal(key) {
+    const cfg = DATA[key];
+    if (!cfg) return;
+    activeKey = key;
+    titleEl.textContent = cfg.title;
+
+    const allData = loadProgress();
+    const checkedMap = allData[key] || {};
+    let doneCount = 0;
+
+    daysEl.innerHTML = '';
+    cfg.days.forEach((text, idx) => {
+      const isDone = Boolean(checkedMap[idx]);
+      if (isDone) doneCount += 1;
+      const label = document.createElement('label');
+      label.className = 'challenge7-day' + (isDone ? ' done' : '');
+
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = isDone;
+      cb.addEventListener('change', () => {
+        const fresh = loadProgress();
+        if (!fresh[key]) fresh[key] = {};
+        fresh[key][idx] = cb.checked;
+        saveProgress(fresh);
+        renderModal(key);
+        document.dispatchEvent(new CustomEvent('profileChanged'));
+      });
+
+      const span = document.createElement('span');
+      span.textContent = text;
+      label.append(cb, span);
+      daysEl.appendChild(label);
+    });
+
+    badgeEl.textContent = `${doneCount} / 7`;
+
+    starterEl.innerHTML = '';
+    cfg.starter.forEach((item) => {
+      const li = document.createElement('li');
+      li.textContent = `• ${item}`;
+      starterEl.appendChild(li);
+    });
+
+    startBtn.textContent = cfg.tab ? 'Start Activity →' : 'Take 6-Q Quiz →';
+    modal.hidden = false;
+  }
+
+  function closeModal() {
+    modal.hidden = true;
+  }
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-open-hobby-detail]');
+    if (btn) renderModal(btn.dataset.openHobbyDetail);
+  });
+
+  startBtn.addEventListener('click', () => {
+    const cfg = DATA[activeKey];
+    closeModal();
+    if (!cfg) return;
+    if (cfg.tab) {
+      document.querySelector(`.tab[data-tab="${cfg.tab}"]`)?.click();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (cfg.quiz) {
+      document.querySelector(`[data-open-extra-quiz="${cfg.quiz}"]`)?.click();
+    }
+  });
+
+  closeBtn.addEventListener('click', closeModal);
+  doneBtn.addEventListener('click', closeModal);
+  backdrop.addEventListener('click', closeModal);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.hidden) closeModal();
+  });
 })();

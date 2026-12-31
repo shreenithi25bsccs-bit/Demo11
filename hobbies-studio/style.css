@@ -1269,6 +1269,22 @@ canvas {
   }
 }
 
+.starter-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.starter-list li {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 0.86rem;
+  color: var(--text);
+}
+
 .mandala-stage {
   background: radial-gradient(circle at center, #fdfaff 0%, #f1eaf9 100%);
 }
