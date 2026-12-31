@@ -357,6 +357,51 @@
     </div>
   </div>
 
+  <!-- Friendly Mandala Quiz Modal (Prompt 19) -->
+  <div id="mandala-quiz-modal" class="artwork-modal" role="dialog" aria-modal="true" aria-labelledby="mquiz-title" hidden>
+    <div class="artwork-modal-backdrop" id="mquiz-backdrop"></div>
+    <div class="artwork-modal-content quiz-modal-content">
+      <div class="artwork-modal-header">
+        <div>
+          <h3 id="mquiz-title">Mandala saved! Quick check-in 🌸</h3>
+          <p class="hint" style="margin-top: 2px;">Share how your mandala session felt.</p>
+        </div>
+        <button type="button" id="mquiz-close" class="chip-btn" aria-label="Close mandala quiz">✕</button>
+      </div>
+      <form id="mquiz-form" class="quiz-body">
+        <div class="control-group">
+          <label>1. How do you feel about your color choices?</label>
+          <div class="btn-row quiz-options" id="mquiz-colors">
+            <button type="button" class="chip-btn" data-val="vibrant">🌈 Vibrant &amp; bold</button>
+            <button type="button" class="chip-btn" data-val="calm">🌿 Soft &amp; calm</button>
+            <button type="button" class="chip-btn" data-val="fun">✨ Fun mix</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <label>2. Did coloring help you relax?</label>
+          <div class="btn-row quiz-options" id="mquiz-relax">
+            <button type="button" class="chip-btn" data-val="very">😌 Very relaxed</button>
+            <button type="button" class="chip-btn" data-val="little">🙂 A little</button>
+            <button type="button" class="chip-btn" data-val="neutral">😐 Neutral</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <label>3. How much did you enjoy it?</label>
+          <div class="btn-row quiz-options" id="mquiz-enjoy">
+            <button type="button" class="chip-btn" data-val="loved">Loved it!</button>
+            <button type="button" class="chip-btn" data-val="good">Pretty good</button>
+            <button type="button" class="chip-btn" data-val="okay">It was okay</button>
+          </div>
+        </div>
+        <p id="mquiz-thanks" class="quiz-thanks" hidden></p>
+        <div class="quiz-actions">
+          <button type="button" id="mquiz-skip" class="action-btn">Skip</button>
+          <button type="submit" id="mquiz-submit" class="action-btn primary" style="grid-column: auto;">Submit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script src="app.js"></script>
 </body>
 </html>
