@@ -589,6 +589,31 @@ canvas {
   margin-bottom: 4px;
 }
 
+.gallery-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.side-history-dl {
+  margin-top: 4px;
+  width: 100%;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 4px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.side-history-dl:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 .gallery-filters {
   display: flex;
   flex-wrap: wrap;

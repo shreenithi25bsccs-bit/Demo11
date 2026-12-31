@@ -419,7 +419,7 @@ function downloadCanvas(canvas, filename) {
 
       const dlBtn = document.createElement('button');
       dlBtn.type = 'button';
-      dlBtn.textContent = 'PNG';
+      dlBtn.textContent = 'Download';
       dlBtn.addEventListener('click', () => {
         const a = document.createElement('a');
         a.download = `${item.title.toLowerCase().replace(/\s+/g, '-')}.png`;
@@ -793,7 +793,7 @@ function downloadCanvas(canvas, filename) {
 
       const dlBtn = document.createElement('button');
       dlBtn.type = 'button';
-      dlBtn.textContent = 'PNG';
+      dlBtn.textContent = 'Download';
       dlBtn.addEventListener('click', () => {
         const a = document.createElement('a');
         a.download = `${item.title.toLowerCase().replace(/\s+/g, '-')}.png`;
@@ -1280,7 +1280,7 @@ function downloadCanvas(canvas, filename) {
 
       const dlBtn = document.createElement('button');
       dlBtn.type = 'button';
-      dlBtn.textContent = 'PNG';
+      dlBtn.textContent = 'Download';
       dlBtn.addEventListener('click', () => {
         const a = document.createElement('a');
         a.download = `${item.title.toLowerCase().replace(/\s+/g, '-')}.png`;
@@ -1430,7 +1430,7 @@ document.addEventListener('keydown', (e) => {
 
       const dlBtn = document.createElement('button');
       dlBtn.type = 'button';
-      dlBtn.textContent = 'PNG';
+      dlBtn.textContent = 'Download';
       dlBtn.addEventListener('click', () => {
         const a = document.createElement('a');
         a.download = `${item.title.toLowerCase().replace(/\s+/g, '-')}.png`;
@@ -1463,6 +1463,23 @@ document.addEventListener('keydown', (e) => {
       renderAll();
     });
   });
+
+  const downloadAllBtn = document.getElementById('all-gallery-download-all');
+  if (downloadAllBtn) {
+    downloadAllBtn.addEventListener('click', () => {
+      const all = getAllItems();
+      const filtered = activeFilter === 'all' ? all : all.filter((i) => i.type === activeFilter);
+      if (filtered.length === 0) return;
+      filtered.forEach((item, idx) => {
+        setTimeout(() => {
+          const a = document.createElement('a');
+          a.download = `${item.title.toLowerCase().replace(/\s+/g, '-')}.png`;
+          a.href = item.dataUrl;
+          a.click();
+        }, idx * 200);
+      });
+    });
+  }
 
   // Refresh whenever the user clicks the My Gallery tab or switches profile
   document.querySelector('.tab[data-tab="gallery"]')?.addEventListener('click', renderAll);
@@ -1517,7 +1534,19 @@ document.addEventListener('keydown', (e) => {
       time.className = 'side-history-card-time';
       time.textContent = item.createdAt;
 
-      info.append(title, time);
+      const dlBtn = document.createElement('button');
+      dlBtn.type = 'button';
+      dlBtn.className = 'side-history-dl';
+      dlBtn.textContent = 'Download';
+      dlBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const a = document.createElement('a');
+        a.download = `${item.title.toLowerCase().replace(/\s+/g, '-')}.png`;
+        a.href = item.dataUrl;
+        a.click();
+      });
+
+      info.append(title, time, dlBtn);
       card.append(img, info);
       list.appendChild(card);
     });
