@@ -61,11 +61,19 @@ function downloadCanvas(canvas, filename) {
 // 1. DRAWING
 // ============================================================
 (function initDrawing() {
+  const panel = document.getElementById('panel-drawing');
   const canvas = document.getElementById('draw-canvas');
   const ctx = canvas.getContext('2d');
   const colorInput = document.getElementById('draw-color');
+  const colorHex = document.getElementById('draw-color-hex');
   const sizeInput = document.getElementById('draw-size');
   const sizeLabel = document.getElementById('draw-size-label');
+  const opacityInput = document.getElementById('draw-opacity');
+  const opacityLabel = document.getElementById('draw-opacity-label');
+  const previewDot = document.getElementById('draw-brush-preview');
+  const cursorRing = document.getElementById('draw-cursor');
+  const statusEl = document.getElementById('draw-status');
+  const expandBtn = document.getElementById('draw-expand');
 
   const palette = [
     '#2d2a32', '#e11d48', '#f97316', '#facc15',
@@ -76,9 +84,11 @@ function downloadCanvas(canvas, filename) {
   let brush = 'pen';
   let color = '#2d2a32';
   let size = 6;
+  let opacity = 1;
   let paper = '#ffffff';
   let drawing = false;
   let last = null;
+  let prevMid = null;
   const history = [];
 
   function fillPaper(bgColor) {
@@ -89,32 +99,67 @@ function downloadCanvas(canvas, filename) {
   }
 
   function pushHistory() {
-    if (history.length >= 25) history.shift();
+    if (history.length >= 30) history.shift();
     history.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
   }
 
+  function updateUI() {
+    const brushName = brush.charAt(0).toUpperCase() + brush.slice(1);
+    const pct = Math.round(opacity * 100);
+    statusEl.textContent = `${brushName} · ${size}px · ${pct}%`;
+    colorHex.textContent = color.toUpperCase();
+
+    const previewSize = Math.min(36, Math.max(4, brush === 'eraser' ? size * 1.3 : size));
+    previewDot.style.width = `${previewSize}px`;
+    previewDot.style.height = `${previewSize}px`;
+    previewDot.style.opacity = brush === 'eraser' ? '1' : String(opacity);
+    previewDot.style.backgroundColor = brush === 'eraser' ? '#ffffff' : color;
+    previewDot.style.border = brush === 'eraser' ? '2px solid #9ca3af' : 'none';
+  }
+
+  function setBrush(next) {
+    brush = next;
+    document.querySelectorAll('[data-brush]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.brush === next);
+    });
+    updateUI();
+  }
+
+  function undo() {
+    if (history.length > 0) {
+      ctx.putImageData(history.pop(), 0, 0);
+    }
+  }
+
   fillPaper(paper);
+  updateUI();
 
   buildSwatches('draw-swatches', palette, color, (c) => {
     color = c;
     colorInput.value = c;
+    updateUI();
   });
 
   colorInput.addEventListener('input', (e) => {
     color = e.target.value;
     document.querySelectorAll('#draw-swatches .swatch').forEach((s) => s.classList.remove('active'));
+    updateUI();
   });
 
   sizeInput.addEventListener('input', (e) => {
     size = Number(e.target.value);
     sizeLabel.textContent = String(size);
+    updateUI();
+  });
+
+  opacityInput.addEventListener('input', (e) => {
+    opacity = Number(e.target.value) / 100;
+    opacityLabel.textContent = String(e.target.value);
+    updateUI();
   });
 
   document.querySelectorAll('[data-brush]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      brush = btn.dataset.brush;
-      document.querySelectorAll('[data-brush]').forEach((b) => b.classList.toggle('active', b === btn));
-    });
+    btn.addEventListener('click', () => setBrush(btn.dataset.brush));
   });
 
   document.querySelectorAll('[data-paper]').forEach((btn) => {
@@ -126,7 +171,37 @@ function downloadCanvas(canvas, filename) {
     });
   });
 
-  function drawStroke(from, to) {
+  expandBtn.addEventListener('click', () => {
+    const expanded = panel.classList.toggle('expanded');
+    expandBtn.textContent = expanded ? 'Show Tools' : 'Expand Space';
+  });
+
+  function positionCursor(e) {
+    const wrapRect = canvas.parentElement.getBoundingClientRect();
+    const canvasRect = canvas.getBoundingClientRect();
+    const scale = canvasRect.width / canvas.width;
+    const displaySize = Math.max(8, (brush === 'eraser' ? size * 2.2 : brush === 'marker' ? size * 2 : size) * scale);
+
+    cursorRing.style.left = `${e.clientX - wrapRect.left}px`;
+    cursorRing.style.top = `${e.clientY - wrapRect.top}px`;
+    cursorRing.style.width = `${displaySize}px`;
+    cursorRing.style.height = `${displaySize}px`;
+    cursorRing.style.borderColor = brush === 'eraser' ? '#64748b' : color;
+    cursorRing.style.opacity = '1';
+  }
+
+  function drawDot(pt) {
+    ctx.save();
+    ctx.globalAlpha = brush === 'marker' ? opacity * 0.35 : brush === 'eraser' ? 1 : opacity;
+    ctx.fillStyle = brush === 'eraser' ? paper : color;
+    const r = brush === 'eraser' ? size * 1.1 : brush === 'marker' ? size : size / 2;
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawSmoothStroke(fromMid, ctrl, toMid) {
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -137,22 +212,24 @@ function downloadCanvas(canvas, filename) {
       for (let i = 0; i < density; i++) {
         const angle = Math.random() * Math.PI * 2;
         const radius = Math.random() * size * 1.4;
-        ctx.globalAlpha = 0.25;
-        ctx.fillRect(to.x + Math.cos(angle) * radius, to.y + Math.sin(angle) * radius, 2, 2);
+        ctx.globalAlpha = 0.22 * opacity;
+        ctx.fillRect(toMid.x + Math.cos(angle) * radius, toMid.y + Math.sin(angle) * radius, 2, 2);
       }
     } else {
       ctx.beginPath();
-      ctx.moveTo(from.x, from.y);
-      ctx.lineTo(to.x, to.y);
+      ctx.moveTo(fromMid.x, fromMid.y);
+      ctx.quadraticCurveTo(ctrl.x, ctrl.y, toMid.x, toMid.y);
       if (brush === 'eraser') {
         ctx.strokeStyle = paper;
         ctx.lineWidth = size * 2.2;
+        ctx.globalAlpha = 1;
       } else if (brush === 'marker') {
         ctx.strokeStyle = color;
-        ctx.globalAlpha = 0.35;
+        ctx.globalAlpha = opacity * 0.35;
         ctx.lineWidth = size * 2;
       } else {
         ctx.strokeStyle = color;
+        ctx.globalAlpha = opacity;
         ctx.lineWidth = size;
       }
       ctx.stroke();
@@ -164,26 +241,39 @@ function downloadCanvas(canvas, filename) {
     pushHistory();
     drawing = true;
     canvas.setPointerCapture(e.pointerId);
-    last = getCanvasPos(canvas, e);
-    drawStroke(last, { x: last.x + 0.1, y: last.y + 0.1 });
+    const pos = getCanvasPos(canvas, e);
+    last = pos;
+    prevMid = pos;
+    if (brush === 'spray') {
+      drawSmoothStroke(pos, pos, pos);
+    } else {
+      drawDot(pos);
+    }
+    positionCursor(e);
   });
 
   canvas.addEventListener('pointermove', (e) => {
+    positionCursor(e);
     if (!drawing) return;
     const pos = getCanvasPos(canvas, e);
-    drawStroke(last, pos);
+    const mid = { x: (last.x + pos.x) / 2, y: (last.y + pos.y) / 2 };
+    drawSmoothStroke(prevMid, last, mid);
+    prevMid = mid;
     last = pos;
   });
 
-  const stopDraw = () => { drawing = false; last = null; };
+  const stopDraw = () => {
+    drawing = false;
+    last = null;
+    prevMid = null;
+  };
   canvas.addEventListener('pointerup', stopDraw);
   canvas.addEventListener('pointercancel', stopDraw);
-
-  document.getElementById('draw-undo').addEventListener('click', () => {
-    if (history.length > 0) {
-      ctx.putImageData(history.pop(), 0, 0);
-    }
+  canvas.addEventListener('pointerleave', () => {
+    cursorRing.style.opacity = '0';
   });
+
+  document.getElementById('draw-undo').addEventListener('click', undo);
 
   document.getElementById('draw-clear').addEventListener('click', () => {
     pushHistory();
@@ -192,6 +282,29 @@ function downloadCanvas(canvas, filename) {
 
   document.getElementById('draw-save').addEventListener('click', () => {
     downloadCanvas(canvas, 'my-drawing.png');
+  });
+
+  // Helpful keyboard shortcuts while on Drawing tab
+  document.addEventListener('keydown', (e) => {
+    if (!panel.classList.contains('active')) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+      e.preventDefault();
+      undo();
+    } else if (e.key.toLowerCase() === 'p') {
+      setBrush('pen');
+    } else if (e.key.toLowerCase() === 'e') {
+      setBrush('eraser');
+    } else if (e.key === '[') {
+      size = Math.max(2, size - 2);
+      sizeInput.value = String(size);
+      sizeLabel.textContent = String(size);
+      updateUI();
+    } else if (e.key === ']') {
+      size = Math.min(48, size + 2);
+      sizeInput.value = String(size);
+      sizeLabel.textContent = String(size);
+      updateUI();
+    }
   });
 })();
 

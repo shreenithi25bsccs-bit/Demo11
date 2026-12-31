@@ -318,8 +318,112 @@ canvas {
 }
 
 #draw-canvas {
+  border: 1px solid rgba(36, 31, 45, 0.08);
+  box-shadow: 0 18px 45px rgba(36, 31, 45, 0.12);
+  cursor: none;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.drawing-stage {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 18px;
+  background-color: #f3eff8;
+  background-image: radial-gradient(rgba(124, 58, 237, 0.12) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.stage-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.stage-status {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.88);
   border: 1px solid var(--border);
-  cursor: crosshair;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+.draw-sheet-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  flex: 1;
+}
+
+#draw-cursor {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid #2d2a32;
+  background: rgba(45, 42, 50, 0.12);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: opacity 0.12s ease;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8);
+}
+
+.color-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.color-hex {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.82rem;
+  color: var(--muted);
+  min-width: 68px;
+}
+
+.brush-preview-wrap {
+  height: 46px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px dashed var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#draw-brush-preview {
+  display: inline-block;
+  border-radius: 50%;
+  background: #2d2a32;
+  transition: width 0.1s ease, height 0.1s ease, opacity 0.1s ease;
+}
+
+.shortcut-hint {
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+
+#panel-drawing.expanded {
+  grid-template-columns: 1fr;
+}
+
+#panel-drawing.expanded .drawing-toolbar {
+  display: none;
+}
+
+#panel-drawing.expanded .drawing-stage {
+  min-height: calc(100vh - 130px);
 }
 
 .mandala-stack {

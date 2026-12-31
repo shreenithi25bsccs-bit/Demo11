@@ -28,29 +28,44 @@
   <main class="workspace">
     <!-- 1. DRAWING -->
     <section id="panel-drawing" class="panel active" role="tabpanel">
-      <aside class="toolbar">
-        <h2>Drawing</h2>
-        <p class="hint">Pick a brush and sketch freely.</p>
+      <aside class="toolbar drawing-toolbar">
+        <div class="toolbar-header">
+          <div>
+            <h2>Drawing Studio</h2>
+            <p class="hint">Relaxed, smooth freehand sketching.</p>
+          </div>
+        </div>
 
         <div class="control-group">
           <label>Brush</label>
           <div class="btn-grid">
-            <button class="tool-btn active" data-brush="pen">Pen</button>
-            <button class="tool-btn" data-brush="marker">Marker</button>
-            <button class="tool-btn" data-brush="spray">Spray</button>
-            <button class="tool-btn" data-brush="eraser">Eraser</button>
+            <button class="tool-btn active" data-brush="pen" title="Pen (P)">Pen</button>
+            <button class="tool-btn" data-brush="marker" title="Marker">Marker</button>
+            <button class="tool-btn" data-brush="spray" title="Spray">Spray</button>
+            <button class="tool-btn" data-brush="eraser" title="Eraser (E)">Eraser</button>
           </div>
         </div>
 
         <div class="control-group">
           <label>Color</label>
           <div class="swatches" id="draw-swatches"></div>
-          <input type="color" id="draw-color" value="#2d2a32" aria-label="Custom drawing color" />
+          <div class="color-picker-row">
+            <input type="color" id="draw-color" value="#2d2a32" aria-label="Custom drawing color" />
+            <span class="color-hex" id="draw-color-hex">#2D2A32</span>
+          </div>
         </div>
 
         <div class="control-group">
-          <label>Size: <span id="draw-size-label">6</span>px</label>
-          <input type="range" id="draw-size" min="2" max="40" value="6" />
+          <label>Brush Size: <span id="draw-size-label">6</span>px</label>
+          <input type="range" id="draw-size" min="2" max="48" value="6" />
+          <div class="brush-preview-wrap" aria-hidden="true">
+            <span id="draw-brush-preview"></span>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label>Opacity: <span id="draw-opacity-label">100</span>%</label>
+          <input type="range" id="draw-opacity" min="15" max="100" value="100" />
         </div>
 
         <div class="control-group">
@@ -63,14 +78,25 @@
         </div>
 
         <div class="actions">
-          <button class="action-btn" id="draw-undo">Undo</button>
+          <button class="action-btn" id="draw-undo" title="Undo (Ctrl+Z)">Undo</button>
           <button class="action-btn danger" id="draw-clear">Clear</button>
           <button class="action-btn primary" id="draw-save">Save PNG</button>
         </div>
+
+        <p class="shortcut-hint">Shortcuts: <strong>P</strong> Pen · <strong>E</strong> Eraser · <strong>[ ]</strong> Size · <strong>Ctrl+Z</strong> Undo</p>
       </aside>
 
-      <div class="canvas-stage">
-        <canvas id="draw-canvas" width="900" height="600"></canvas>
+      <div class="canvas-stage drawing-stage">
+        <div class="stage-topbar">
+          <span class="stage-status" id="draw-status">Pen · 6px · 100%</span>
+          <button class="chip-btn" id="draw-expand" type="button" title="Toggle distraction-free space">
+            Expand Space
+          </button>
+        </div>
+        <div class="draw-sheet-wrap">
+          <canvas id="draw-canvas" width="1080" height="680"></canvas>
+          <div id="draw-cursor" aria-hidden="true"></div>
+        </div>
       </div>
     </section>
 
