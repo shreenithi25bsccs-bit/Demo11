@@ -3,6 +3,8 @@
 ## App Name
 **HobbyHunt** — A Flutter mobile app for exploring creative hobbies: Drawing, Mandala Art, Makeup Artist, Dream Room Designer, Garden Creator, and Cute Pet Creator.
 
+**Chest No:** 1021
+
 ## Description
 HobbyHunt is a calm, fun, offline-first Android app that helps users explore creative hobbies at their own pace. Users can draw freely with pencil, brush, marker and eraser, color symmetric mandala patterns, style makeup looks on an interactive face, design a dream room, create a garden, and customize a cute pet. Every finished creation can be saved safely to **My Gallery**, followed by a friendly hobby quiz and an **Activity Completed!** celebration. Users can also track their mood before and after each activity, write in a private **Creative Journal**, follow a checkable **7-Day Challenge** with a priced **Starter List** for every hobby, and view overall stats on the **Progress** page — all with separate profiles for **Student (Me)** and **Teacher** (plus custom profiles).
 
