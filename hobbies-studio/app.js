@@ -1126,6 +1126,17 @@ function downloadCanvas(canvas, filename) {
     render();
   });
 
+  document.getElementById('mu-new').addEventListener('click', () => {
+    state.lips = null;
+    state.shadow = null;
+    state.blush = null;
+    state.liner = 'none';
+    state.shimmer = false;
+    syncUI();
+    render();
+    statusEl.textContent = 'Fresh face template ✨';
+  });
+
   document.getElementById('mu-reset').addEventListener('click', () => {
     Object.assign(state, defaultState);
     syncUI();
