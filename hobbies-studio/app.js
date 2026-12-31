@@ -609,7 +609,7 @@ function downloadCanvas(canvas, filename) {
     svg.querySelectorAll('.petal').forEach((p) => { p.style.fill = '#ffffff'; });
   });
 
-  document.getElementById('mandala-save').addEventListener('click', () => {
+  function renderMandalaToDataUrl(sizePx, callback) {
     const serializer = new XMLSerializer();
     const svgStr = serializer.serializeToString(svg);
     const img = new Image();
@@ -617,18 +617,131 @@ function downloadCanvas(canvas, filename) {
     const url = URL.createObjectURL(blob);
     img.onload = () => {
       const out = document.createElement('canvas');
-      out.width = 1200;
-      out.height = 1200;
+      out.width = sizePx;
+      out.height = sizePx;
       const octx = out.getContext('2d');
       octx.fillStyle = '#ffffff';
       octx.fillRect(0, 0, out.width, out.height);
       octx.drawImage(img, 0, 0, out.width, out.height);
       URL.revokeObjectURL(url);
-      downloadCanvas(out, `mandala-${currentDesign}.png`);
+      callback(out.toDataURL('image/png'));
     };
     img.src = url;
+  }
+
+  document.getElementById('mandala-save').addEventListener('click', () => {
+    renderMandalaToDataUrl(1200, (dataUrl) => {
+      const a = document.createElement('a');
+      a.download = `mandala-${currentDesign}.png`;
+      a.href = dataUrl;
+      a.click();
+    });
   });
 
+  // --- Persistent Mandala Gallery (saves each mandala separately) ---
+  const MANDALA_GALLERY_KEY = 'creativeStudio_mandalaGallery';
+  const mGalleryGrid = document.getElementById('mandala-gallery');
+  const mGalleryCount = document.getElementById('mandala-gallery-count');
+  const mGalleryEmpty = document.getElementById('mandala-gallery-empty');
+  const mSaveGalleryBtn = document.getElementById('mandala-save-gallery');
+
+  const designLabels = {
+    lotus: 'Lotus Bloom',
+    star: 'Starburst',
+    lace: 'Floral Lace',
+  };
+
+  function loadMandalaGallery() {
+    try {
+      const raw = localStorage.getItem(MANDALA_GALLERY_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveMandalaGallery(items) {
+    localStorage.setItem(MANDALA_GALLERY_KEY, JSON.stringify(items));
+  }
+
+  function renderMandalaGallery() {
+    const items = loadMandalaGallery();
+    mGalleryCount.textContent = `${items.length} saved`;
+    mGalleryEmpty.style.display = items.length === 0 ? 'block' : 'none';
+    mGalleryGrid.innerHTML = '';
+
+    items.slice().reverse().forEach((item) => {
+      const card = document.createElement('div');
+      card.className = 'gallery-card';
+
+      const img = document.createElement('img');
+      img.src = item.dataUrl;
+      img.alt = item.title;
+      img.style.aspectRatio = '1 / 1';
+
+      const meta = document.createElement('div');
+      meta.className = 'gallery-card-meta';
+      const title = document.createElement('span');
+      title.className = 'gallery-card-title';
+      title.textContent = item.title;
+      const time = document.createElement('span');
+      time.className = 'gallery-card-time';
+      time.textContent = item.createdAt;
+      meta.append(title, time);
+
+      const actions = document.createElement('div');
+      actions.className = 'gallery-card-actions';
+
+      const dlBtn = document.createElement('button');
+      dlBtn.type = 'button';
+      dlBtn.textContent = 'PNG';
+      dlBtn.addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.download = `${item.title.toLowerCase().replace(/\s+/g, '-')}.png`;
+        a.href = item.dataUrl;
+        a.click();
+      });
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'del-btn';
+      delBtn.textContent = 'Delete';
+      delBtn.addEventListener('click', () => {
+        const updated = loadMandalaGallery().filter((entry) => entry.id !== item.id);
+        saveMandalaGallery(updated);
+        renderMandalaGallery();
+      });
+
+      actions.append(dlBtn, delBtn);
+      card.append(img, meta, actions);
+      mGalleryGrid.appendChild(card);
+    });
+  }
+
+  mSaveGalleryBtn.addEventListener('click', () => {
+    renderMandalaToDataUrl(600, (dataUrl) => {
+      const items = loadMandalaGallery();
+      const nextNum = items.length + 1;
+      const entry = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        title: `${designLabels[currentDesign] || 'Mandala'} #${nextNum}`,
+        createdAt: new Date().toLocaleString(),
+        dataUrl,
+      };
+      items.push(entry);
+      try {
+        saveMandalaGallery(items);
+        renderMandalaGallery();
+        const orig = mSaveGalleryBtn.textContent;
+        mSaveGalleryBtn.textContent = 'Saved ✓';
+        setTimeout(() => { mSaveGalleryBtn.textContent = orig; }, 1200);
+      } catch {
+        alert('Your gallery storage is full. Please download or delete an older mandala to free space.');
+      }
+    });
+  });
+
+  renderMandalaGallery();
   buildDesign('lotus');
 })();
 

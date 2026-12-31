@@ -143,7 +143,8 @@
           <button class="action-btn" id="mandala-undo">Undo</button>
           <button class="action-btn" id="mandala-random">Auto Fill</button>
           <button class="action-btn danger" id="mandala-clear">Reset</button>
-          <button class="action-btn primary" id="mandala-save">Save PNG</button>
+          <button class="action-btn" id="mandala-save">Download PNG</button>
+          <button class="action-btn primary" id="mandala-save-gallery">Save to Gallery</button>
         </div>
 
         <p class="shortcut-hint">Tip: Right-click any petal to erase its color.</p>
@@ -154,6 +155,15 @@
           <svg id="mandala-svg" viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive mandala coloring design"></svg>
         </div>
       </div>
+
+      <section class="gallery-section" aria-label="Saved Mandalas Gallery">
+        <div class="gallery-header">
+          <h3>My Mandala Gallery</h3>
+          <span class="stage-status" id="mandala-gallery-count">0 saved</span>
+        </div>
+        <p class="gallery-empty" id="mandala-gallery-empty">No mandalas saved yet. Click <strong>Save to Gallery</strong> to keep your finished mandala safely here!</p>
+        <div class="gallery-grid" id="mandala-gallery"></div>
+      </section>
     </section>
 
     <!-- 3. MAKEUP ARTIST -->
