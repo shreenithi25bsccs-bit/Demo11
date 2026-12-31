@@ -572,6 +572,12 @@ function downloadCanvas(canvas, filename) {
     { color: '#1e1b4b', label: 'Midnight' },
   ];
 
+  const lipsCustom = document.getElementById('mu-lips-custom');
+  const shadowCustom = document.getElementById('mu-shadow-custom');
+  const blushCustom = document.getElementById('mu-blush-custom');
+  const shimmerChk = document.getElementById('mu-shimmer');
+  const statusEl = document.getElementById('mu-status');
+
   const defaultState = {
     skin: '#f1c2a5',
     lips: '#e1496b',
@@ -579,9 +585,20 @@ function downloadCanvas(canvas, filename) {
     blush: '#fda4af',
     hair: '#2b1e19',
     liner: 'classic',
+    shimmer: true,
   };
 
   const state = { ...defaultState };
+
+  function updateStatus() {
+    const parts = [];
+    if (state.lips) parts.push('Lipstick');
+    if (state.shadow) parts.push('Eyeshadow');
+    if (state.blush) parts.push('Blush');
+    if (state.liner !== 'none') parts.push(`${state.liner} liner`);
+    if (state.shimmer) parts.push('Shimmer');
+    statusEl.textContent = parts.length ? `Look: ${parts.join(' · ')}` : 'Natural fresh face';
+  }
 
   function render() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -663,6 +680,20 @@ function downloadCanvas(canvas, filename) {
       ctx.beginPath();
       ctx.ellipse(cx + 54, 266, 36, 18, 0.05, Math.PI, Math.PI * 2);
       ctx.fill();
+
+      // Subtle shimmer sparkles on eyelids
+      if (state.shimmer) {
+        ctx.globalAlpha = 0.85;
+        ctx.fillStyle = '#ffffff';
+        [
+          [cx - 66, 258, 2.2], [cx - 46, 255, 1.8], [cx - 34, 261, 1.6],
+          [cx + 66, 258, 2.2], [cx + 46, 255, 1.8], [cx + 34, 261, 1.6],
+        ].forEach(([sx, sy, sr]) => {
+          ctx.beginPath();
+          ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
       ctx.restore();
     }
 
@@ -775,22 +806,71 @@ function downloadCanvas(canvas, filename) {
   }
 
   function syncUI() {
-    buildSwatches('mu-skin', skinTones, state.skin, (c) => { state.skin = c; render(); });
-    buildSwatches('mu-lips', lipShades, state.lips, (c) => { state.lips = c; render(); }, true);
-    buildSwatches('mu-shadow', shadowShades, state.shadow, (c) => { state.shadow = c; render(); }, true);
-    buildSwatches('mu-blush', blushShades, state.blush, (c) => { state.blush = c; render(); }, true);
-    buildSwatches('mu-hair', hairColors, state.hair, (c) => { state.hair = c; render(); });
+    buildSwatches('mu-skin', skinTones, state.skin, (c) => { state.skin = c; render(); updateStatus(); });
+    buildSwatches('mu-lips', lipShades, state.lips, (c) => {
+      state.lips = c;
+      if (c) lipsCustom.value = c;
+      render();
+      updateStatus();
+    }, true);
+    buildSwatches('mu-shadow', shadowShades, state.shadow, (c) => {
+      state.shadow = c;
+      if (c) shadowCustom.value = c;
+      render();
+      updateStatus();
+    }, true);
+    buildSwatches('mu-blush', blushShades, state.blush, (c) => {
+      state.blush = c;
+      if (c) blushCustom.value = c;
+      render();
+      updateStatus();
+    }, true);
+    buildSwatches('mu-hair', hairColors, state.hair, (c) => { state.hair = c; render(); updateStatus(); });
+
+    if (state.lips) lipsCustom.value = state.lips;
+    if (state.shadow) shadowCustom.value = state.shadow;
+    if (state.blush) blushCustom.value = state.blush;
+    shimmerChk.checked = state.shimmer;
 
     document.querySelectorAll('#mu-liner .chip-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.liner === state.liner);
     });
+    updateStatus();
   }
+
+  lipsCustom.addEventListener('input', (e) => {
+    state.lips = e.target.value;
+    document.querySelectorAll('#mu-lips .swatch').forEach((s) => s.classList.remove('active'));
+    render();
+    updateStatus();
+  });
+
+  shadowCustom.addEventListener('input', (e) => {
+    state.shadow = e.target.value;
+    document.querySelectorAll('#mu-shadow .swatch').forEach((s) => s.classList.remove('active'));
+    render();
+    updateStatus();
+  });
+
+  blushCustom.addEventListener('input', (e) => {
+    state.blush = e.target.value;
+    document.querySelectorAll('#mu-blush .swatch').forEach((s) => s.classList.remove('active'));
+    render();
+    updateStatus();
+  });
+
+  shimmerChk.addEventListener('change', (e) => {
+    state.shimmer = e.target.checked;
+    render();
+    updateStatus();
+  });
 
   document.querySelectorAll('#mu-liner .chip-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.liner = btn.dataset.liner;
       document.querySelectorAll('#mu-liner .chip-btn').forEach((b) => b.classList.toggle('active', b === btn));
       render();
+      updateStatus();
     });
   });
 
@@ -802,6 +882,7 @@ function downloadCanvas(canvas, filename) {
     state.blush = pick(blushShades);
     state.hair = pick(hairColors);
     state.liner = ['none', 'classic', 'winged'][Math.floor(Math.random() * 3)];
+    state.shimmer = Math.random() > 0.3;
     syncUI();
     render();
   });

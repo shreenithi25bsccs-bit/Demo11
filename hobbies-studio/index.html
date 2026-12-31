@@ -150,7 +150,7 @@
     <section id="panel-makeup" class="panel" role="tabpanel">
       <aside class="toolbar makeup-toolbar">
         <h2>Makeup Artist</h2>
-        <p class="hint">Tap colors to style your look.</p>
+        <p class="hint">Try lipstick, eyeshadow, blush &amp; any color!</p>
 
         <div class="control-group">
           <label>Skin Tone</label>
@@ -160,16 +160,19 @@
         <div class="control-group">
           <label>Lipstick</label>
           <div class="swatches" id="mu-lips"></div>
+          <input type="color" id="mu-lips-custom" value="#e1496b" aria-label="Custom lipstick color" />
         </div>
 
         <div class="control-group">
           <label>Eyeshadow</label>
           <div class="swatches" id="mu-shadow"></div>
+          <input type="color" id="mu-shadow-custom" value="#a78bfa" aria-label="Custom eyeshadow color" />
         </div>
 
         <div class="control-group">
           <label>Blush</label>
           <div class="swatches" id="mu-blush"></div>
+          <input type="color" id="mu-blush-custom" value="#fda4af" aria-label="Custom blush color" />
         </div>
 
         <div class="control-group">
@@ -186,6 +189,11 @@
           </div>
         </div>
 
+        <div class="control-group toggle-row">
+          <label for="mu-shimmer">Shimmer &amp; gloss sparkle</label>
+          <input type="checkbox" id="mu-shimmer" checked />
+        </div>
+
         <div class="actions">
           <button class="action-btn" id="mu-random">Surprise Me</button>
           <button class="action-btn danger" id="mu-reset">Reset</button>
@@ -194,6 +202,9 @@
       </aside>
 
       <div class="canvas-stage makeup-stage">
+        <div class="stage-topbar makeup-topbar">
+          <span class="stage-status" id="mu-status">Ready to glam ✨</span>
+        </div>
         <canvas id="makeup-canvas" width="600" height="640"></canvas>
       </div>
     </section>
