@@ -532,6 +532,67 @@ canvas {
   color: var(--danger);
 }
 
+/* Unified My Gallery Page */
+.panel.gallery-page {
+  grid-template-columns: 1fr;
+}
+
+.gallery-page-inner {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.gallery-page-hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.gallery-page-hero h2 {
+  font-size: 1.5rem;
+  margin-bottom: 4px;
+}
+
+.gallery-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.unified-grid {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+.gallery-badge {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+.gallery-badge.mandala {
+  background: #fdf2f8;
+  color: #be185d;
+}
+
+.gallery-badge.makeup {
+  background: #fff1f2;
+  color: #e11d48;
+}
+
 .mandala-stage {
   background: radial-gradient(circle at center, #fdfaff 0%, #f1eaf9 100%);
 }

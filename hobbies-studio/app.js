@@ -1237,3 +1237,122 @@ document.addEventListener('keydown', (e) => {
     document.getElementById('mu-save-gallery')?.click();
   }
 });
+
+// ============================================================
+// 4. UNIFIED MY GALLERY PAGE
+// ============================================================
+(function initUnifiedGallery() {
+  const SOURCES = [
+    { key: 'creativeStudio_drawingGallery', type: 'drawing', label: '✏️ Drawing', ratio: '1080 / 680' },
+    { key: 'creativeStudio_mandalaGallery', type: 'mandala', label: '🌸 Mandala Art', ratio: '1 / 1' },
+    { key: 'creativeStudio_makeupGallery', type: 'makeup', label: '💄 Makeup Artist', ratio: '600 / 640' },
+  ];
+
+  const grid = document.getElementById('all-gallery-grid');
+  const totalEl = document.getElementById('all-gallery-total');
+  const emptyEl = document.getElementById('all-gallery-empty');
+  let activeFilter = 'all';
+
+  function readKey(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function getAllItems() {
+    const all = [];
+    SOURCES.forEach((src) => {
+      readKey(src.key).forEach((item) => {
+        all.push({ ...item, type: src.type, label: src.label, key: src.key, ratio: src.ratio });
+      });
+    });
+    // Sort newest first using timestamp prefix in id if available
+    all.sort((a, b) => {
+      const ta = Number(String(a.id).split('-')[0]) || 0;
+      const tb = Number(String(b.id).split('-')[0]) || 0;
+      return tb - ta;
+    });
+    return all;
+  }
+
+  function renderAll() {
+    const all = getAllItems();
+    const filtered = activeFilter === 'all' ? all : all.filter((i) => i.type === activeFilter);
+
+    totalEl.textContent = `${all.length} total saved`;
+    emptyEl.style.display = filtered.length === 0 ? 'block' : 'none';
+    grid.innerHTML = '';
+
+    filtered.forEach((item) => {
+      const card = document.createElement('div');
+      card.className = 'gallery-card';
+
+      const img = document.createElement('img');
+      img.src = item.dataUrl;
+      img.alt = item.title;
+      img.style.aspectRatio = item.ratio;
+
+      const meta = document.createElement('div');
+      meta.className = 'gallery-card-meta';
+
+      const badge = document.createElement('span');
+      badge.className = `gallery-badge ${item.type}`;
+      badge.textContent = item.label;
+
+      const title = document.createElement('span');
+      title.className = 'gallery-card-title';
+      title.textContent = item.title;
+
+      const time = document.createElement('span');
+      time.className = 'gallery-card-time';
+      time.textContent = item.createdAt;
+
+      meta.append(badge, title, time);
+
+      const actions = document.createElement('div');
+      actions.className = 'gallery-card-actions';
+
+      const dlBtn = document.createElement('button');
+      dlBtn.type = 'button';
+      dlBtn.textContent = 'PNG';
+      dlBtn.addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.download = `${item.title.toLowerCase().replace(/\s+/g, '-')}.png`;
+        a.href = item.dataUrl;
+        a.click();
+      });
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'del-btn';
+      delBtn.textContent = 'Delete';
+      delBtn.addEventListener('click', () => {
+        const updated = readKey(item.key).filter((entry) => entry.id !== item.id);
+        localStorage.setItem(item.key, JSON.stringify(updated));
+        renderAll();
+      });
+
+      actions.append(dlBtn, delBtn);
+      card.append(img, meta, actions);
+      grid.appendChild(card);
+    });
+  }
+
+  document.querySelectorAll('#all-gallery-filters .chip-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeFilter = btn.dataset.filter;
+      document.querySelectorAll('#all-gallery-filters .chip-btn').forEach((b) => {
+        b.classList.toggle('active', b === btn);
+      });
+      renderAll();
+    });
+  });
+
+  // Refresh whenever the user clicks the My Gallery tab
+  document.querySelector('.tab[data-tab="gallery"]')?.addEventListener('click', renderAll);
+
+  renderAll();
+})();

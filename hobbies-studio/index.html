@@ -22,6 +22,9 @@
       <button class="tab" data-tab="makeup" role="tab" aria-selected="false">
         <span class="tab-icon">💄</span> Makeup Artist
       </button>
+      <button class="tab" data-tab="gallery" role="tab" aria-selected="false">
+        <span class="tab-icon">🖼️</span> My Gallery
+      </button>
     </nav>
   </header>
 
@@ -237,6 +240,29 @@
         <p class="gallery-empty" id="mu-gallery-empty">No makeup looks saved yet. Click <strong>Save to Gallery</strong> to keep your look safely here!</p>
         <div class="gallery-grid" id="mu-gallery"></div>
       </section>
+    </section>
+
+    <!-- 4. UNIFIED MY GALLERY -->
+    <section id="panel-gallery" class="panel gallery-page" role="tabpanel">
+      <div class="gallery-page-inner">
+        <div class="gallery-page-hero">
+          <div>
+            <h2>My Gallery</h2>
+            <p class="hint">All your saved drawings, mandala designs, and makeup looks in one place.</p>
+          </div>
+          <span class="stage-status" id="all-gallery-total">0 total saved</span>
+        </div>
+
+        <div class="gallery-filters" id="all-gallery-filters">
+          <button class="chip-btn active" data-filter="all">All</button>
+          <button class="chip-btn" data-filter="drawing">✏️ Drawing</button>
+          <button class="chip-btn" data-filter="mandala">🌸 Mandala Art</button>
+          <button class="chip-btn" data-filter="makeup">💄 Makeup Artist</button>
+        </div>
+
+        <p class="gallery-empty" id="all-gallery-empty">Your gallery is empty. Save any drawing, mandala, or makeup look using <strong>Save to Gallery</strong> or <strong>Ctrl+S</strong>!</p>
+        <div class="gallery-grid unified-grid" id="all-gallery-grid"></div>
+      </div>
     </section>
   </main>
 
