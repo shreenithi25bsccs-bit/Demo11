@@ -457,10 +457,10 @@ function downloadCanvas(canvas, filename) {
     try {
       saveGallery(items);
       renderGallery();
-  document.addEventListener('profileChanged', renderGallery);
       const orig = saveGalleryBtn.textContent;
       saveGalleryBtn.textContent = 'Saved ✓';
       setTimeout(() => { saveGalleryBtn.textContent = orig; }, 1200);
+      document.dispatchEvent(new CustomEvent('drawingSaved', { detail: { title: entry.title } }));
     } catch {
       alert('Your gallery storage is full. Please download or delete an older drawing to free space.');
     }
@@ -1635,4 +1635,71 @@ document.addEventListener('keydown', (e) => {
       openModal(e.target.src, title, dateText);
     }
   });
+})();
+
+// ============================================================
+// 7. FRIENDLY DRAWING QUIZ MODAL (Prompt 18)
+// ============================================================
+(function initDrawingQuiz() {
+  const modal = document.getElementById('quiz-modal');
+  const backdrop = document.getElementById('quiz-backdrop');
+  const closeBtn = document.getElementById('quiz-close');
+  const skipBtn = document.getElementById('quiz-skip');
+  const form = document.getElementById('quiz-form');
+  const thanksEl = document.getElementById('quiz-thanks');
+  if (!modal || !form) return;
+
+  let selectedFeeling = '';
+  let selectedEnjoy = '';
+
+  function openQuiz() {
+    selectedFeeling = '';
+    selectedEnjoy = '';
+    thanksEl.hidden = true;
+    thanksEl.textContent = '';
+    form.querySelectorAll('.quiz-options .chip-btn').forEach((b) => b.classList.remove('active'));
+    modal.hidden = false;
+  }
+
+  function closeQuiz() {
+    modal.hidden = true;
+  }
+
+  document.querySelectorAll('#quiz-feeling .chip-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectedFeeling = btn.dataset.val;
+      document.querySelectorAll('#quiz-feeling .chip-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  document.querySelectorAll('#quiz-enjoy .chip-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectedEnjoy = btn.dataset.val;
+      document.querySelectorAll('#quiz-enjoy .chip-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!selectedFeeling && !selectedEnjoy) {
+      thanksEl.textContent = 'Pick at least one option, or press Skip!';
+      thanksEl.hidden = false;
+      return;
+    }
+    const msg = selectedEnjoy === 'yes'
+      ? 'Yay! So glad you loved drawing today! Keep creating! 🌟'
+      : 'Thanks for sharing! Every sketch helps your creativity grow! 💜';
+    thanksEl.textContent = msg;
+    thanksEl.hidden = false;
+    setTimeout(closeQuiz, 1400);
+  });
+
+  closeBtn.addEventListener('click', closeQuiz);
+  skipBtn.addEventListener('click', closeQuiz);
+  backdrop.addEventListener('click', closeQuiz);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.hidden) closeQuiz();
+  });
+
+  document.addEventListener('drawingSaved', openQuiz);
 })();

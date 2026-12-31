@@ -319,6 +319,44 @@
     </div>
   </div>
 
+  <!-- Friendly Drawing Quiz Modal (Prompt 18) -->
+  <div id="quiz-modal" class="artwork-modal" role="dialog" aria-modal="true" aria-labelledby="quiz-title" hidden>
+    <div class="artwork-modal-backdrop" id="quiz-backdrop"></div>
+    <div class="artwork-modal-content quiz-modal-content">
+      <div class="artwork-modal-header">
+        <div>
+          <h3 id="quiz-title">Drawing saved! Quick check-in 🎨</h3>
+          <p class="hint" style="margin-top: 2px;">Tell us how your drawing session felt.</p>
+        </div>
+        <button type="button" id="quiz-close" class="chip-btn" aria-label="Close quiz">✕</button>
+      </div>
+      <form id="quiz-form" class="quiz-body">
+        <div class="control-group">
+          <label>1. How did you feel while drawing?</label>
+          <div class="btn-row quiz-options" id="quiz-feeling">
+            <button type="button" class="chip-btn" data-val="happy">😊 Happy</button>
+            <button type="button" class="chip-btn" data-val="relaxed">😌 Relaxed</button>
+            <button type="button" class="chip-btn" data-val="inspired">✨ Inspired</button>
+            <button type="button" class="chip-btn" data-val="focused">🎯 Focused</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <label>2. Did you enjoy it?</label>
+          <div class="btn-row quiz-options" id="quiz-enjoy">
+            <button type="button" class="chip-btn" data-val="yes">Yes, loved it!</button>
+            <button type="button" class="chip-btn" data-val="pretty_good">Pretty good</button>
+            <button type="button" class="chip-btn" data-val="okay">It was okay</button>
+          </div>
+        </div>
+        <p id="quiz-thanks" class="quiz-thanks" hidden></p>
+        <div class="quiz-actions">
+          <button type="button" id="quiz-skip" class="action-btn">Skip</button>
+          <button type="submit" id="quiz-submit" class="action-btn primary" style="grid-column: auto;">Submit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script src="app.js"></script>
 </body>
 </html>
