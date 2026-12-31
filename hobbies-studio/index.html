@@ -104,57 +104,44 @@
     <section id="panel-mandala" class="panel" role="tabpanel">
       <aside class="toolbar">
         <h2>Mandala Art</h2>
-        <p class="hint">Draw once and watch symmetry bloom.</p>
+        <p class="hint">Pick a color and click petals to fill.</p>
 
         <div class="control-group">
-          <label>Petals (Symmetry)</label>
-          <div class="btn-row" id="mandala-symmetry">
-            <button class="chip-btn" data-sym="4">4</button>
-            <button class="chip-btn" data-sym="6">6</button>
-            <button class="chip-btn active" data-sym="8">8</button>
-            <button class="chip-btn" data-sym="12">12</button>
-            <button class="chip-btn" data-sym="16">16</button>
+          <label>Design</label>
+          <div class="btn-row" id="mandala-designs">
+            <button class="chip-btn active" data-design="lotus">Lotus Bloom</button>
+            <button class="chip-btn" data-design="star">Starburst</button>
+            <button class="chip-btn" data-design="lace">Floral Lace</button>
           </div>
         </div>
 
         <div class="control-group toggle-row">
-          <label for="mandala-mirror">Mirror reflection</label>
-          <input type="checkbox" id="mandala-mirror" checked />
-        </div>
-
-        <div class="control-group toggle-row">
-          <label for="mandala-guides">Show guides</label>
-          <input type="checkbox" id="mandala-guides" checked />
-        </div>
-
-        <div class="control-group toggle-row">
-          <label for="mandala-rainbow">Rainbow ink</label>
-          <input type="checkbox" id="mandala-rainbow" />
+          <label for="mandala-sync">Fill matching ring</label>
+          <input type="checkbox" id="mandala-sync" checked />
         </div>
 
         <div class="control-group">
-          <label>Color</label>
+          <label>Color Palette</label>
           <div class="swatches" id="mandala-swatches"></div>
-          <input type="color" id="mandala-color" value="#e056fd" aria-label="Custom mandala color" />
-        </div>
-
-        <div class="control-group">
-          <label>Size: <span id="mandala-size-label">4</span>px</label>
-          <input type="range" id="mandala-size" min="1" max="20" value="4" />
+          <div class="color-picker-row">
+            <input type="color" id="mandala-color" value="#e056fd" aria-label="Custom mandala color" />
+            <span class="color-hex" id="mandala-color-hex">#E056FD</span>
+          </div>
         </div>
 
         <div class="actions">
           <button class="action-btn" id="mandala-undo">Undo</button>
-          <button class="action-btn danger" id="mandala-clear">Clear</button>
+          <button class="action-btn" id="mandala-random">Auto Fill</button>
+          <button class="action-btn danger" id="mandala-clear">Reset</button>
           <button class="action-btn primary" id="mandala-save">Save PNG</button>
         </div>
+
+        <p class="shortcut-hint">Tip: Right-click any petal to erase its color.</p>
       </aside>
 
       <div class="canvas-stage mandala-stage">
-        <div class="mandala-stack">
-          <canvas id="mandala-bg" width="600" height="600"></canvas>
-          <canvas id="mandala-canvas" width="600" height="600"></canvas>
-          <canvas id="mandala-guide" width="600" height="600"></canvas>
+        <div class="mandala-svg-wrap">
+          <svg id="mandala-svg" viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive mandala coloring design"></svg>
         </div>
       </div>
     </section>

@@ -300,179 +300,227 @@ function downloadCanvas(canvas, filename) {
 })();
 
 // ============================================================
-// 2. MANDALA ART
+// 2. MANDALA ART (Interactive Click-to-Fill SVG Designs)
 // ============================================================
 (function initMandala() {
-  const bgCanvas = document.getElementById('mandala-bg');
-  const bgCtx = bgCanvas.getContext('2d');
-  const canvas = document.getElementById('mandala-canvas');
-  const ctx = canvas.getContext('2d');
-  const guideCanvas = document.getElementById('mandala-guide');
-  const guideCtx = guideCanvas.getContext('2d');
-
+  const svg = document.getElementById('mandala-svg');
   const colorInput = document.getElementById('mandala-color');
-  const sizeInput = document.getElementById('mandala-size');
-  const sizeLabel = document.getElementById('mandala-size-label');
-  const mirrorChk = document.getElementById('mandala-mirror');
-  const guidesChk = document.getElementById('mandala-guides');
-  const rainbowChk = document.getElementById('mandala-rainbow');
+  const colorHex = document.getElementById('mandala-color-hex');
+  const syncChk = document.getElementById('mandala-sync');
+  const NS = 'http://www.w3.org/2000/svg';
+  const cx = 300;
+  const cy = 300;
 
   const palette = [
-    '#e056fd', '#7c3aed', '#ec4899', '#f97316',
-    '#facc15', '#22c55e', '#06b6d4', '#38bdf8',
-    '#ffffff', '#fb7185', '#a3e635', '#f472b6',
+    '#e056fd', '#7c3aed', '#ec4899', '#fb7185',
+    '#f97316', '#facc15', '#4ade80', '#22c55e',
+    '#06b6d4', '#38bdf8', '#3b82f6', '#ffffff',
   ];
 
-  const cx = canvas.width / 2;
-  const cy = canvas.height / 2;
-
-  let segments = 8;
-  let color = '#e056fd';
-  let size = 4;
-  let hue = 0;
-  let drawing = false;
-  let last = null;
+  let activeColor = '#e056fd';
+  let currentDesign = 'lotus';
   const history = [];
 
-  // Dark backdrop makes glowing mandalas pop
-  bgCtx.fillStyle = '#14111c';
-  bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+  function el(tag, attrs, ringId) {
+    const node = document.createElementNS(NS, tag);
+    Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, String(v)));
+    node.classList.add('petal');
+    node.dataset.ring = ringId;
+    node.style.fill = '#ffffff';
+    return node;
+  }
 
-  function drawGuides() {
-    guideCtx.clearRect(0, 0, guideCanvas.width, guideCanvas.height);
-    if (!guidesChk.checked) return;
+  function addPetalRing(count, rIn, rOut, widthFactor, ringId, offsetDeg = 0) {
+    const step = (Math.PI * 2) / count;
+    for (let i = 0; i < count; i++) {
+      const a = i * step + (offsetDeg * Math.PI) / 180;
+      const spread = step * widthFactor;
+      const rMid = (rIn + rOut) / 2;
 
-    guideCtx.save();
-    guideCtx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
-    guideCtx.lineWidth = 1;
+      const x0 = cx + Math.cos(a) * rIn;
+      const y0 = cy + Math.sin(a) * rIn;
+      const x1 = cx + Math.cos(a - spread) * rMid;
+      const y1 = cy + Math.sin(a - spread) * rMid;
+      const x2 = cx + Math.cos(a) * rOut;
+      const y2 = cy + Math.sin(a) * rOut;
+      const x3 = cx + Math.cos(a + spread) * rMid;
+      const y3 = cy + Math.sin(a + spread) * rMid;
 
-    // Rings
-    [60, 120, 180, 240, 285].forEach((r) => {
-      guideCtx.beginPath();
-      guideCtx.arc(cx, cy, r, 0, Math.PI * 2);
-      guideCtx.stroke();
-    });
-
-    // Spokes
-    const step = (Math.PI * 2) / segments;
-    for (let i = 0; i < segments; i++) {
-      const a = i * step;
-      guideCtx.beginPath();
-      guideCtx.moveTo(cx, cy);
-      guideCtx.lineTo(cx + Math.cos(a) * 290, cy + Math.sin(a) * 290);
-      guideCtx.stroke();
+      const d = `M ${x0} ${y0} Q ${x1} ${y1} ${x2} ${y2} Q ${x3} ${y3} ${x0} ${y0} Z`;
+      svg.appendChild(el('path', { d }, ringId));
     }
-    guideCtx.restore();
   }
 
-  function pushHistory() {
+  function addDiamondRing(count, rIn, rOut, widthFactor, ringId, offsetDeg = 0) {
+    const step = (Math.PI * 2) / count;
+    for (let i = 0; i < count; i++) {
+      const a = i * step + (offsetDeg * Math.PI) / 180;
+      const spread = step * widthFactor;
+      const rMid = (rIn + rOut) / 2;
+
+      const pts = [
+        [cx + Math.cos(a) * rIn, cy + Math.sin(a) * rIn],
+        [cx + Math.cos(a - spread) * rMid, cy + Math.sin(a - spread) * rMid],
+        [cx + Math.cos(a) * rOut, cy + Math.sin(a) * rOut],
+        [cx + Math.cos(a + spread) * rMid, cy + Math.sin(a + spread) * rMid],
+      ].map((p) => p.map((n) => n.toFixed(1)).join(',')).join(' ');
+
+      svg.appendChild(el('polygon', { points: pts }, ringId));
+    }
+  }
+
+  function addDotRing(count, radius, dotR, ringId, offsetDeg = 0) {
+    const step = (Math.PI * 2) / count;
+    for (let i = 0; i < count; i++) {
+      const a = i * step + (offsetDeg * Math.PI) / 180;
+      svg.appendChild(el('circle', {
+        cx: (cx + Math.cos(a) * radius).toFixed(1),
+        cy: (cy + Math.sin(a) * radius).toFixed(1),
+        r: dotR,
+      }, ringId));
+    }
+  }
+
+  function buildDesign(name) {
+    currentDesign = name;
+    history.length = 0;
+    svg.innerHTML = '';
+
+    // Background rings
+    const outerBg = document.createElementNS(NS, 'circle');
+    outerBg.setAttribute('cx', cx);
+    outerBg.setAttribute('cy', cy);
+    outerBg.setAttribute('r', 286);
+    outerBg.setAttribute('fill', '#faf7fe');
+    outerBg.setAttribute('stroke', '#d8cce8');
+    outerBg.setAttribute('stroke-width', '2');
+    svg.appendChild(outerBg);
+
+    if (name === 'lotus') {
+      addPetalRing(16, 196, 280, 0.48, 'r5', 0);
+      addPetalRing(16, 152, 232, 0.44, 'r4', 11.25);
+      addPetalRing(12, 108, 188, 0.48, 'r3', 0);
+      addPetalRing(12, 66, 134, 0.45, 'r2', 15);
+      addPetalRing(8, 28, 86, 0.46, 'r1', 0);
+      addDotRing(16, 254, 9, 'd2', 11.25);
+      svg.appendChild(el('circle', { cx, cy, r: 30 }, 'center'));
+    } else if (name === 'star') {
+      addDiamondRing(16, 188, 282, 0.42, 's5', 0);
+      addDiamondRing(16, 138, 224, 0.44, 's4', 11.25);
+      addDiamondRing(12, 92, 174, 0.48, 's3', 0);
+      addDiamondRing(8, 48, 122, 0.5, 's2', 22.5);
+      addDotRing(16, 206, 11, 'sd2', 11.25);
+      addDotRing(12, 126, 8, 'sd1', 15);
+      addPetalRing(8, 18, 66, 0.42, 's1', 0);
+      svg.appendChild(el('circle', { cx, cy, r: 24 }, 'center'));
+    } else {
+      // Floral Lace
+      addDotRing(24, 268, 14, 'l6', 0);
+      addPetalRing(24, 186, 258, 0.46, 'l5', 7.5);
+      addPetalRing(12, 134, 212, 0.52, 'l4', 0);
+      addDotRing(12, 198, 12, 'l3d', 15);
+      addDiamondRing(12, 82, 152, 0.44, 'l3', 15);
+      addPetalRing(12, 40, 102, 0.46, 'l2', 0);
+      addDotRing(8, 52, 9, 'l1d', 22.5);
+      svg.appendChild(el('circle', { cx, cy, r: 30 }, 'center'));
+    }
+  }
+
+  function snapshot() {
+    const fills = Array.from(svg.querySelectorAll('.petal')).map((p) => p.style.fill || '#ffffff');
     if (history.length >= 25) history.shift();
-    history.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+    history.push(fills);
   }
 
-  drawGuides();
+  function applyFill(target, fillColor) {
+    if (!target.classList.contains('petal')) return;
+    snapshot();
+    if (syncChk.checked && target.dataset.ring) {
+      svg.querySelectorAll(`.petal[data-ring="${target.dataset.ring}"]`).forEach((p) => {
+        p.style.fill = fillColor;
+      });
+    } else {
+      target.style.fill = fillColor;
+    }
+  }
 
-  buildSwatches('mandala-swatches', palette, color, (c) => {
-    color = c;
+  svg.addEventListener('click', (e) => {
+    applyFill(e.target, activeColor);
+  });
+
+  svg.addEventListener('contextmenu', (e) => {
+    if (e.target.classList.contains('petal')) {
+      e.preventDefault();
+      applyFill(e.target, '#ffffff');
+    }
+  });
+
+  buildSwatches('mandala-swatches', palette, activeColor, (c) => {
+    activeColor = c;
     colorInput.value = c;
-    rainbowChk.checked = false;
+    colorHex.textContent = c.toUpperCase();
   });
 
   colorInput.addEventListener('input', (e) => {
-    color = e.target.value;
-    rainbowChk.checked = false;
+    activeColor = e.target.value;
+    colorHex.textContent = activeColor.toUpperCase();
     document.querySelectorAll('#mandala-swatches .swatch').forEach((s) => s.classList.remove('active'));
   });
 
-  sizeInput.addEventListener('input', (e) => {
-    size = Number(e.target.value);
-    sizeLabel.textContent = String(size);
-  });
-
-  document.querySelectorAll('#mandala-symmetry .chip-btn').forEach((btn) => {
+  document.querySelectorAll('#mandala-designs .chip-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
-      segments = Number(btn.dataset.sym);
-      document.querySelectorAll('#mandala-symmetry .chip-btn').forEach((b) => b.classList.toggle('active', b === btn));
-      drawGuides();
+      document.querySelectorAll('#mandala-designs .chip-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      buildDesign(btn.dataset.design);
     });
   });
 
-  guidesChk.addEventListener('change', drawGuides);
-
-  function drawSymmetricLine(from, to) {
-    const strokeColor = rainbowChk.checked ? `hsl(${hue % 360}, 90%, 68%)` : color;
-    if (rainbowChk.checked) hue += 1.5;
-
-    const dx1 = from.x - cx;
-    const dy1 = from.y - cy;
-    const dx2 = to.x - cx;
-    const dy2 = to.y - cy;
-    const step = (Math.PI * 2) / segments;
-
-    ctx.save();
-    ctx.strokeStyle = strokeColor;
-    ctx.lineWidth = size;
-    ctx.lineCap = 'round';
-    ctx.translate(cx, cy);
-
-    for (let i = 0; i < segments; i++) {
-      ctx.save();
-      ctx.rotate(i * step);
-
-      ctx.beginPath();
-      ctx.moveTo(dx1, dy1);
-      ctx.lineTo(dx2, dy2);
-      ctx.stroke();
-
-      if (mirrorChk.checked) {
-        ctx.scale(1, -1);
-        ctx.beginPath();
-        ctx.moveTo(dx1, dy1);
-        ctx.lineTo(dx2, dy2);
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-    ctx.restore();
-  }
-
-  canvas.addEventListener('pointerdown', (e) => {
-    pushHistory();
-    drawing = true;
-    canvas.setPointerCapture(e.pointerId);
-    last = getCanvasPos(canvas, e);
-    drawSymmetricLine(last, { x: last.x + 0.1, y: last.y + 0.1 });
-  });
-
-  canvas.addEventListener('pointermove', (e) => {
-    if (!drawing) return;
-    const pos = getCanvasPos(canvas, e);
-    drawSymmetricLine(last, pos);
-    last = pos;
-  });
-
-  const stopDraw = () => { drawing = false; last = null; };
-  canvas.addEventListener('pointerup', stopDraw);
-  canvas.addEventListener('pointercancel', stopDraw);
-
   document.getElementById('mandala-undo').addEventListener('click', () => {
-    if (history.length > 0) ctx.putImageData(history.pop(), 0, 0);
+    if (history.length === 0) return;
+    const prev = history.pop();
+    svg.querySelectorAll('.petal').forEach((p, idx) => {
+      if (prev[idx]) p.style.fill = prev[idx];
+    });
+  });
+
+  document.getElementById('mandala-random').addEventListener('click', () => {
+    snapshot();
+    const vibrant = palette.filter((c) => c !== '#ffffff');
+    const rings = new Set();
+    svg.querySelectorAll('.petal').forEach((p) => rings.add(p.dataset.ring));
+    rings.forEach((ringId) => {
+      const c = vibrant[Math.floor(Math.random() * vibrant.length)];
+      svg.querySelectorAll(`.petal[data-ring="${ringId}"]`).forEach((p) => {
+        p.style.fill = c;
+      });
+    });
   });
 
   document.getElementById('mandala-clear').addEventListener('click', () => {
-    pushHistory();
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    snapshot();
+    svg.querySelectorAll('.petal').forEach((p) => { p.style.fill = '#ffffff'; });
   });
 
   document.getElementById('mandala-save').addEventListener('click', () => {
-    const out = document.createElement('canvas');
-    out.width = canvas.width;
-    out.height = canvas.height;
-    const octx = out.getContext('2d');
-    octx.drawImage(bgCanvas, 0, 0);
-    octx.drawImage(canvas, 0, 0);
-    downloadCanvas(out, 'my-mandala.png');
+    const serializer = new XMLSerializer();
+    const svgStr = serializer.serializeToString(svg);
+    const img = new Image();
+    const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    img.onload = () => {
+      const out = document.createElement('canvas');
+      out.width = 1200;
+      out.height = 1200;
+      const octx = out.getContext('2d');
+      octx.fillStyle = '#ffffff';
+      octx.fillRect(0, 0, out.width, out.height);
+      octx.drawImage(img, 0, 0, out.width, out.height);
+      URL.revokeObjectURL(url);
+      downloadCanvas(out, `mandala-${currentDesign}.png`);
+    };
+    img.src = url;
   });
+
+  buildDesign('lotus');
 })();
 
 // ============================================================

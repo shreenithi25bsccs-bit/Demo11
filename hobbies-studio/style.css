@@ -426,31 +426,42 @@ canvas {
   min-height: calc(100vh - 130px);
 }
 
-.mandala-stack {
-  position: relative;
-  width: 100%;
-  max-width: 600px;
-  aspect-ratio: 1 / 1;
+.mandala-stage {
+  background: radial-gradient(circle at center, #fdfaff 0%, #f1eaf9 100%);
 }
 
-.mandala-stack canvas {
-  position: absolute;
-  inset: 0;
+.mandala-svg-wrap {
+  width: 100%;
+  max-width: 560px;
+  aspect-ratio: 1 / 1;
+  background: #ffffff;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  box-shadow: 0 18px 42px rgba(36, 31, 45, 0.1);
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#mandala-svg {
   width: 100%;
   height: 100%;
-  border-radius: 12px;
+  display: block;
 }
 
-#mandala-bg {
-  border: 1px solid var(--border);
+#mandala-svg .petal {
+  fill: #ffffff;
+  stroke: #2f283b;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  cursor: pointer;
+  transition: opacity 0.12s ease, stroke-width 0.12s ease;
 }
 
-#mandala-canvas {
-  cursor: crosshair;
-}
-
-#mandala-guide {
-  pointer-events: none;
+#mandala-svg .petal:hover {
+  opacity: 0.86;
+  stroke-width: 2.6;
 }
 
 #makeup-canvas {
