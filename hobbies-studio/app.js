@@ -590,6 +590,16 @@ function downloadCanvas(canvas, filename) {
     });
   });
 
+  const designOrder = ['lotus', 'star', 'lace'];
+  document.getElementById('mandala-new').addEventListener('click', () => {
+    const nextIdx = (designOrder.indexOf(currentDesign) + 1) % designOrder.length;
+    const nextDesign = designOrder[nextIdx];
+    document.querySelectorAll('#mandala-designs .chip-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.design === nextDesign);
+    });
+    buildDesign(nextDesign);
+  });
+
   document.getElementById('mandala-undo').addEventListener('click', () => {
     if (history.length === 0) return;
     const prev = history.pop();
