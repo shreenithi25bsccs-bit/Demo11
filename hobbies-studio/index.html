@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Creative Studio — Drawing, Mandala Art &amp; Makeup Artist</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <h1>Creative Studio</h1>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Hobbies">
+      <button class="tab active" data-tab="drawing" role="tab" aria-selected="true">
+        <span class="tab-icon">✏️</span> Drawing
+      </button>
+      <button class="tab" data-tab="mandala" role="tab" aria-selected="false">
+        <span class="tab-icon">🌸</span> Mandala Art
+      </button>
+      <button class="tab" data-tab="makeup" role="tab" aria-selected="false">
+        <span class="tab-icon">💄</span> Makeup Artist
+      </button>
+    </nav>
+  </header>
+
+  <main class="workspace">
+    <!-- 1. DRAWING -->
+    <section id="panel-drawing" class="panel active" role="tabpanel">
+      <aside class="toolbar">
+        <h2>Drawing</h2>
+        <p class="hint">Pick a brush and sketch freely.</p>
+
+        <div class="control-group">
+          <label>Brush</label>
+          <div class="btn-grid">
+            <button class="tool-btn active" data-brush="pen">Pen</button>
+            <button class="tool-btn" data-brush="marker">Marker</button>
+            <button class="tool-btn" data-brush="spray">Spray</button>
+            <button class="tool-btn" data-brush="eraser">Eraser</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label>Color</label>
+          <div class="swatches" id="draw-swatches"></div>
+          <input type="color" id="draw-color" value="#2d2a32" aria-label="Custom drawing color" />
+        </div>
+
+        <div class="control-group">
+          <label>Size: <span id="draw-size-label">6</span>px</label>
+          <input type="range" id="draw-size" min="2" max="40" value="6" />
+        </div>
+
+        <div class="control-group">
+          <label>Paper</label>
+          <div class="btn-row">
+            <button class="chip-btn active" data-paper="#ffffff">White</button>
+            <button class="chip-btn" data-paper="#fff8eb">Cream</button>
+            <button class="chip-btn" data-paper="#1e1c24">Night</button>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="action-btn" id="draw-undo">Undo</button>
+          <button class="action-btn danger" id="draw-clear">Clear</button>
+          <button class="action-btn primary" id="draw-save">Save PNG</button>
+        </div>
+      </aside>
+
+      <div class="canvas-stage">
+        <canvas id="draw-canvas" width="900" height="600"></canvas>
+      </div>
+    </section>
+
+    <!-- 2. MANDALA ART -->
+    <section id="panel-mandala" class="panel" role="tabpanel">
+      <aside class="toolbar">
+        <h2>Mandala Art</h2>
+        <p class="hint">Draw once and watch symmetry bloom.</p>
+
+        <div class="control-group">
+          <label>Petals (Symmetry)</label>
+          <div class="btn-row" id="mandala-symmetry">
+            <button class="chip-btn" data-sym="4">4</button>
+            <button class="chip-btn" data-sym="6">6</button>
+            <button class="chip-btn active" data-sym="8">8</button>
+            <button class="chip-btn" data-sym="12">12</button>
+            <button class="chip-btn" data-sym="16">16</button>
+          </div>
+        </div>
+
+        <div class="control-group toggle-row">
+          <label for="mandala-mirror">Mirror reflection</label>
+          <input type="checkbox" id="mandala-mirror" checked />
+        </div>
+
+        <div class="control-group toggle-row">
+          <label for="mandala-guides">Show guides</label>
+          <input type="checkbox" id="mandala-guides" checked />
+        </div>
+
+        <div class="control-group toggle-row">
+          <label for="mandala-rainbow">Rainbow ink</label>
+          <input type="checkbox" id="mandala-rainbow" />
+        </div>
+
+        <div class="control-group">
+          <label>Color</label>
+          <div class="swatches" id="mandala-swatches"></div>
+          <input type="color" id="mandala-color" value="#e056fd" aria-label="Custom mandala color" />
+        </div>
+
+        <div class="control-group">
+          <label>Size: <span id="mandala-size-label">4</span>px</label>
+          <input type="range" id="mandala-size" min="1" max="20" value="4" />
+        </div>
+
+        <div class="actions">
+          <button class="action-btn" id="mandala-undo">Undo</button>
+          <button class="action-btn danger" id="mandala-clear">Clear</button>
+          <button class="action-btn primary" id="mandala-save">Save PNG</button>
+        </div>
+      </aside>
+
+      <div class="canvas-stage mandala-stage">
+        <div class="mandala-stack">
+          <canvas id="mandala-bg" width="600" height="600"></canvas>
+          <canvas id="mandala-canvas" width="600" height="600"></canvas>
+          <canvas id="mandala-guide" width="600" height="600"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. MAKEUP ARTIST -->
+    <section id="panel-makeup" class="panel" role="tabpanel">
+      <aside class="toolbar makeup-toolbar">
+        <h2>Makeup Artist</h2>
+        <p class="hint">Tap colors to style your look.</p>
+
+        <div class="control-group">
+          <label>Skin Tone</label>
+          <div class="swatches" id="mu-skin"></div>
+        </div>
+
+        <div class="control-group">
+          <label>Lipstick</label>
+          <div class="swatches" id="mu-lips"></div>
+        </div>
+
+        <div class="control-group">
+          <label>Eyeshadow</label>
+          <div class="swatches" id="mu-shadow"></div>
+        </div>
+
+        <div class="control-group">
+          <label>Blush</label>
+          <div class="swatches" id="mu-blush"></div>
+        </div>
+
+        <div class="control-group">
+          <label>Hair Color</label>
+          <div class="swatches" id="mu-hair"></div>
+        </div>
+
+        <div class="control-group">
+          <label>Eyeliner</label>
+          <div class="btn-row" id="mu-liner">
+            <button class="chip-btn" data-liner="none">None</button>
+            <button class="chip-btn active" data-liner="classic">Classic</button>
+            <button class="chip-btn" data-liner="winged">Winged</button>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="action-btn" id="mu-random">Surprise Me</button>
+          <button class="action-btn danger" id="mu-reset">Reset</button>
+          <button class="action-btn primary" id="mu-save">Save Look</button>
+        </div>
+      </aside>
+
+      <div class="canvas-stage makeup-stage">
+        <canvas id="makeup-canvas" width="600" height="640"></canvas>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
