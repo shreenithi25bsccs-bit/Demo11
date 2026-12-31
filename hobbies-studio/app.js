@@ -1693,7 +1693,10 @@ document.addEventListener('keydown', (e) => {
       : 'Thanks for sharing! Every sketch helps your creativity grow! 💜';
     thanksEl.textContent = msg;
     thanksEl.hidden = false;
-    setTimeout(closeQuiz, 1400);
+    setTimeout(() => {
+      closeQuiz();
+      document.dispatchEvent(new CustomEvent('activityCompleted', { detail: { activity: 'Drawing' } }));
+    }, 1200);
   });
 
   closeBtn.addEventListener('click', closeQuiz);
@@ -1769,7 +1772,10 @@ document.addEventListener('keydown', (e) => {
       : 'Thanks for sharing! Keep enjoying your mandala art! 💜';
     thanksEl.textContent = msg;
     thanksEl.hidden = false;
-    setTimeout(closeQuiz, 1400);
+    setTimeout(() => {
+      closeQuiz();
+      document.dispatchEvent(new CustomEvent('activityCompleted', { detail: { activity: 'Drawing' } }));
+    }, 1200);
   });
 
   closeBtn.addEventListener('click', closeQuiz);
@@ -1836,7 +1842,10 @@ document.addEventListener('keydown', (e) => {
       : 'Thanks for sharing! Have fun styling your next look! 💜';
     thanksEl.textContent = msg;
     thanksEl.hidden = false;
-    setTimeout(closeQuiz, 1400);
+    setTimeout(() => {
+      closeQuiz();
+      document.dispatchEvent(new CustomEvent('activityCompleted', { detail: { activity: 'Drawing' } }));
+    }, 1200);
   });
 
   closeBtn.addEventListener('click', closeQuiz);
@@ -1925,6 +1934,24 @@ document.addEventListener('keydown', (e) => {
   document.addEventListener('profileChanged', renderMoodBar);
 
   renderMoodBar();
+})();
+
+// ============================================================
+// 11. ACTIVITY COMPLETED MESSAGE (Prompt 22)
+// ============================================================
+(function initActivityCompleted() {
+  const toast = document.getElementById('activity-completed-toast');
+  const textEl = document.getElementById('completed-toast-text');
+  if (!toast || !textEl) return;
+  let timer = null;
+
+  document.addEventListener('activityCompleted', (e) => {
+    const name = e.detail?.activity || 'Activity';
+    textEl.textContent = `Activity Completed! Amazing ${name} work!`;
+    toast.hidden = false;
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => { toast.hidden = true; }, 3500);
+  });
 })();
 
 // ============================================================
@@ -1990,7 +2017,10 @@ document.addEventListener('keydown', (e) => {
       : 'Thanks for sharing! Keep enjoying your mandala art! 💜';
     thanksEl.textContent = msg;
     thanksEl.hidden = false;
-    setTimeout(closeQuiz, 1400);
+    setTimeout(() => {
+      closeQuiz();
+      document.dispatchEvent(new CustomEvent('activityCompleted', { detail: { activity: 'Drawing' } }));
+    }, 1200);
   });
 
   closeBtn.addEventListener('click', closeQuiz);
@@ -2057,7 +2087,10 @@ document.addEventListener('keydown', (e) => {
       : 'Thanks for sharing! Have fun styling your next look! 💜';
     thanksEl.textContent = msg;
     thanksEl.hidden = false;
-    setTimeout(closeQuiz, 1400);
+    setTimeout(() => {
+      closeQuiz();
+      document.dispatchEvent(new CustomEvent('activityCompleted', { detail: { activity: 'Drawing' } }));
+    }, 1200);
   });
 
   closeBtn.addEventListener('click', closeQuiz);
@@ -2146,4 +2179,22 @@ document.addEventListener('keydown', (e) => {
   document.addEventListener('profileChanged', renderMoodBar);
 
   renderMoodBar();
+})();
+
+// ============================================================
+// 11. ACTIVITY COMPLETED MESSAGE (Prompt 22)
+// ============================================================
+(function initActivityCompleted() {
+  const toast = document.getElementById('activity-completed-toast');
+  const textEl = document.getElementById('completed-toast-text');
+  if (!toast || !textEl) return;
+  let timer = null;
+
+  document.addEventListener('activityCompleted', (e) => {
+    const name = e.detail?.activity || 'Activity';
+    textEl.textContent = `Activity Completed! Amazing ${name} work!`;
+    toast.hidden = false;
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => { toast.hidden = true; }, 3500);
+  });
 })();

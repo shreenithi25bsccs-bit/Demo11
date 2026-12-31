@@ -902,6 +902,41 @@ canvas {
   font-size: 0.8rem;
 }
 
+/* Activity Completed Toast (Prompt 22) */
+.completed-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1200;
+  background: linear-gradient(135deg, #7c3aed, #ec4899);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.96rem;
+  padding: 13px 24px;
+  border-radius: 999px;
+  box-shadow: 0 14px 36px rgba(124, 58, 237, 0.35);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  animation: toastPop 0.28s ease-out;
+}
+
+.completed-toast[hidden] {
+  display: none;
+}
+
+@keyframes toastPop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 16px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
 .mandala-stage {
   background: radial-gradient(circle at center, #fdfaff 0%, #f1eaf9 100%);
 }
