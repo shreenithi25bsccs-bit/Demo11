@@ -1955,6 +1955,56 @@ document.addEventListener('keydown', (e) => {
 })();
 
 // ============================================================
+// 12. DAILY NEW DESIGNS CHALLENGE (Prompt 23)
+// ============================================================
+(function initDailyChallenge() {
+  const dateEl = document.getElementById('daily-date');
+  const drawEl = document.getElementById('daily-drawing-prompt');
+  const mandalaEl = document.getElementById('daily-mandala-prompt');
+  const makeupEl = document.getElementById('daily-makeup-prompt');
+  if (!dateEl || !drawEl || !mandalaEl || !makeupEl) return;
+
+  const drawingPrompts = [
+    'Sketch a cozy rainy-day window',
+    'Draw a blooming garden butterfly',
+    'Doodle a dreamy night sky & moon',
+    'Paint a colorful sunset beach',
+    'Sketch your favorite dessert cup',
+    'Draw a peaceful mountain lake',
+    'Create a playful geometric pattern',
+  ];
+
+  const mandalaPrompts = [
+    'Lotus Bloom in sunset pinks & golds',
+    'Starburst in cool ocean blues',
+    'Floral Lace in pastel lavender & mint',
+    'Lotus Bloom with emerald & gold rings',
+    'Starburst using warm autumn shades',
+    'Floral Lace in classic berry & cream',
+    'Rainbow petals — one color per ring',
+  ];
+
+  const makeupPrompts = [
+    'Soft peach blush & glossy rose lips',
+    'Shimmering gold eyeshadow & winged liner',
+    'Lavender glam with berry lipstick',
+    'Fresh natural glow & coral lips',
+    'Bronze goddess eyes & nude lip',
+    'Sky-blue pop of eyeshadow & pink blush',
+    'Plum evening glam with classic liner',
+  ];
+
+  const now = new Date();
+  const start = new Date(now.getFullYear(), 0, 0);
+  const dayOfYear = Math.floor((now - start) / 86400000);
+
+  dateEl.textContent = now.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+  drawEl.textContent = drawingPrompts[dayOfYear % drawingPrompts.length];
+  mandalaEl.textContent = mandalaPrompts[dayOfYear % mandalaPrompts.length];
+  makeupEl.textContent = makeupPrompts[dayOfYear % makeupPrompts.length];
+})();
+
+// ============================================================
 // 8. FRIENDLY MANDALA QUIZ MODAL (Prompt 19)
 // ============================================================
 (function initMandalaQuiz() {
@@ -2197,4 +2247,54 @@ document.addEventListener('keydown', (e) => {
     if (timer) clearTimeout(timer);
     timer = setTimeout(() => { toast.hidden = true; }, 3500);
   });
+})();
+
+// ============================================================
+// 12. DAILY NEW DESIGNS CHALLENGE (Prompt 23)
+// ============================================================
+(function initDailyChallenge() {
+  const dateEl = document.getElementById('daily-date');
+  const drawEl = document.getElementById('daily-drawing-prompt');
+  const mandalaEl = document.getElementById('daily-mandala-prompt');
+  const makeupEl = document.getElementById('daily-makeup-prompt');
+  if (!dateEl || !drawEl || !mandalaEl || !makeupEl) return;
+
+  const drawingPrompts = [
+    'Sketch a cozy rainy-day window',
+    'Draw a blooming garden butterfly',
+    'Doodle a dreamy night sky & moon',
+    'Paint a colorful sunset beach',
+    'Sketch your favorite dessert cup',
+    'Draw a peaceful mountain lake',
+    'Create a playful geometric pattern',
+  ];
+
+  const mandalaPrompts = [
+    'Lotus Bloom in sunset pinks & golds',
+    'Starburst in cool ocean blues',
+    'Floral Lace in pastel lavender & mint',
+    'Lotus Bloom with emerald & gold rings',
+    'Starburst using warm autumn shades',
+    'Floral Lace in classic berry & cream',
+    'Rainbow petals — one color per ring',
+  ];
+
+  const makeupPrompts = [
+    'Soft peach blush & glossy rose lips',
+    'Shimmering gold eyeshadow & winged liner',
+    'Lavender glam with berry lipstick',
+    'Fresh natural glow & coral lips',
+    'Bronze goddess eyes & nude lip',
+    'Sky-blue pop of eyeshadow & pink blush',
+    'Plum evening glam with classic liner',
+  ];
+
+  const now = new Date();
+  const start = new Date(now.getFullYear(), 0, 0);
+  const dayOfYear = Math.floor((now - start) / 86400000);
+
+  dateEl.textContent = now.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+  drawEl.textContent = drawingPrompts[dayOfYear % drawingPrompts.length];
+  mandalaEl.textContent = mandalaPrompts[dayOfYear % mandalaPrompts.length];
+  makeupEl.textContent = makeupPrompts[dayOfYear % makeupPrompts.length];
 })();
