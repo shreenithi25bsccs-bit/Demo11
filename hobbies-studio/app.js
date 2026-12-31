@@ -2,6 +2,85 @@
 // Creative Studio: Drawing, Mandala Art, Makeup Artist
 // ============================================================
 
+// --- User Profile Manager (keeps each person's artwork separate) ---
+const PROFILES_KEY = 'creativeStudio_profiles';
+const ACTIVE_PROFILE_KEY = 'creativeStudio_activeProfile';
+
+const defaultProfiles = [
+  { id: 'student', name: 'Student (Me)' },
+  { id: 'teacher', name: 'Teacher' },
+];
+
+function getProfiles() {
+  try {
+    const raw = localStorage.getItem(PROFILES_KEY);
+    return raw ? JSON.parse(raw) : defaultProfiles;
+  } catch {
+    return defaultProfiles;
+  }
+}
+
+function getActiveProfile() {
+  return localStorage.getItem(ACTIVE_PROFILE_KEY) || 'student';
+}
+
+function setActiveProfile(profileId) {
+  localStorage.setItem(ACTIVE_PROFILE_KEY, profileId);
+  document.dispatchEvent(new CustomEvent('profileChanged', { detail: { profileId } }));
+}
+
+function getGalleryKey(type) {
+  const profileId = getActiveProfile();
+  // Keep original keys for default 'student' profile so existing artworks stay intact
+  if (profileId === 'student') {
+    if (type === 'drawing') return 'creativeStudio_drawingGallery';
+    if (type === 'mandala') return 'creativeStudio_mandalaGallery';
+    return 'creativeStudio_makeupGallery';
+  }
+  if (type === 'drawing') return `creativeStudio_${profileId}_drawingGallery`;
+  if (type === 'mandala') return `creativeStudio_${profileId}_mandalaGallery`;
+  return `creativeStudio_${profileId}_makeupGallery`;
+}
+
+(function initProfileSwitcher() {
+  const select = document.getElementById('profile-select');
+  const addBtn = document.getElementById('profile-add-btn');
+  if (!select || !addBtn) return;
+
+  function populate() {
+    const profiles = getProfiles();
+    const active = getActiveProfile();
+    select.innerHTML = '';
+    profiles.forEach((p) => {
+      const opt = document.createElement('option');
+      opt.value = p.id;
+      opt.textContent = p.name;
+      if (p.id === active) opt.selected = true;
+      select.appendChild(opt);
+    });
+  }
+
+  select.addEventListener('change', (e) => {
+    setActiveProfile(e.target.value);
+  });
+
+  addBtn.addEventListener('click', () => {
+    const rawName = prompt('Enter new profile name:');
+    if (!rawName) return;
+    const name = rawName.trim();
+    if (!name) return;
+    const id = `user_${Date.now()}`;
+    const profiles = getProfiles();
+    profiles.push({ id, name });
+    localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles));
+    localStorage.setItem(ACTIVE_PROFILE_KEY, id);
+    populate();
+    document.dispatchEvent(new CustomEvent('profileChanged', { detail: { profileId: id } }));
+  });
+
+  populate();
+})();
+
 // --- Tab Navigation ---
 document.querySelectorAll('.tab').forEach((tab) => {
   tab.addEventListener('click', () => {
@@ -287,7 +366,7 @@ function downloadCanvas(canvas, filename) {
 
   function loadGallery() {
     try {
-      const raw = localStorage.getItem(GALLERY_KEY);
+      const raw = localStorage.getItem(getGalleryKey('drawing'));
       return raw ? JSON.parse(raw) : [];
     } catch {
       return [];
@@ -295,7 +374,7 @@ function downloadCanvas(canvas, filename) {
   }
 
   function saveGallery(items) {
-    localStorage.setItem(GALLERY_KEY, JSON.stringify(items));
+    localStorage.setItem(getGalleryKey('drawing'), JSON.stringify(items));
   }
 
   function renderGallery() {
@@ -356,6 +435,7 @@ function downloadCanvas(canvas, filename) {
         const updated = loadGallery().filter((entry) => entry.id !== item.id);
         saveGallery(updated);
         renderGallery();
+  document.addEventListener('profileChanged', renderGallery);
       });
 
       actions.append(loadBtn, dlBtn, delBtn);
@@ -377,6 +457,7 @@ function downloadCanvas(canvas, filename) {
     try {
       saveGallery(items);
       renderGallery();
+  document.addEventListener('profileChanged', renderGallery);
       const orig = saveGalleryBtn.textContent;
       saveGalleryBtn.textContent = 'Saved ✓';
       setTimeout(() => { saveGalleryBtn.textContent = orig; }, 1200);
@@ -386,6 +467,7 @@ function downloadCanvas(canvas, filename) {
   });
 
   renderGallery();
+  document.addEventListener('profileChanged', renderGallery);
 
   // Helpful keyboard shortcuts while on Drawing tab
   document.addEventListener('keydown', (e) => {
@@ -670,7 +752,7 @@ function downloadCanvas(canvas, filename) {
 
   function loadMandalaGallery() {
     try {
-      const raw = localStorage.getItem(MANDALA_GALLERY_KEY);
+      const raw = localStorage.getItem(getGalleryKey('mandala'));
       return raw ? JSON.parse(raw) : [];
     } catch {
       return [];
@@ -678,7 +760,7 @@ function downloadCanvas(canvas, filename) {
   }
 
   function saveMandalaGallery(items) {
-    localStorage.setItem(MANDALA_GALLERY_KEY, JSON.stringify(items));
+    localStorage.setItem(getGalleryKey('mandala'), JSON.stringify(items));
   }
 
   function renderMandalaGallery() {
@@ -759,6 +841,7 @@ function downloadCanvas(canvas, filename) {
   });
 
   renderMandalaGallery();
+  document.addEventListener('profileChanged', renderMandalaGallery);
   buildDesign('lotus');
 })();
 
@@ -1156,7 +1239,7 @@ function downloadCanvas(canvas, filename) {
 
   function loadMakeupGallery() {
     try {
-      const raw = localStorage.getItem(MAKEUP_GALLERY_KEY);
+      const raw = localStorage.getItem(getGalleryKey('makeup'));
       return raw ? JSON.parse(raw) : [];
     } catch {
       return [];
@@ -1164,7 +1247,7 @@ function downloadCanvas(canvas, filename) {
   }
 
   function saveMakeupGallery(items) {
-    localStorage.setItem(MAKEUP_GALLERY_KEY, JSON.stringify(items));
+    localStorage.setItem(getGalleryKey('makeup'), JSON.stringify(items));
   }
 
   function renderMakeupGallery() {
@@ -1243,6 +1326,7 @@ function downloadCanvas(canvas, filename) {
   });
 
   renderMakeupGallery();
+  document.addEventListener('profileChanged', renderMakeupGallery);
   syncUI();
   render();
 })();
@@ -1293,8 +1377,9 @@ document.addEventListener('keydown', (e) => {
   function getAllItems() {
     const all = [];
     SOURCES.forEach((src) => {
-      readKey(src.key).forEach((item) => {
-        all.push({ ...item, type: src.type, label: src.label, key: src.key, ratio: src.ratio });
+      const storageKey = getGalleryKey(src.type);
+      readKey(storageKey).forEach((item) => {
+        all.push({ ...item, type: src.type, label: src.label, key: storageKey, ratio: src.ratio });
       });
     });
     // Sort newest first using timestamp prefix in id if available
@@ -1379,8 +1464,9 @@ document.addEventListener('keydown', (e) => {
     });
   });
 
-  // Refresh whenever the user clicks the My Gallery tab
+  // Refresh whenever the user clicks the My Gallery tab or switches profile
   document.querySelector('.tab[data-tab="gallery"]')?.addEventListener('click', renderAll);
+  document.addEventListener('profileChanged', renderAll);
 
   renderAll();
 })();
@@ -1390,14 +1476,14 @@ document.addEventListener('keydown', (e) => {
 // ============================================================
 (function initSideHistoryPanels() {
   const PANELS = [
-    { key: 'creativeStudio_drawingGallery', listId: 'side-draw-list', emptyId: 'side-draw-empty', ratio: '1080 / 680' },
-    { key: 'creativeStudio_mandalaGallery', listId: 'side-mandala-list', emptyId: 'side-mandala-empty', ratio: '1 / 1' },
-    { key: 'creativeStudio_makeupGallery', listId: 'side-makeup-list', emptyId: 'side-makeup-empty', ratio: '600 / 640' },
+    { type: 'drawing', listId: 'side-draw-list', emptyId: 'side-draw-empty', ratio: '1080 / 680' },
+    { type: 'mandala', listId: 'side-mandala-list', emptyId: 'side-mandala-empty', ratio: '1 / 1' },
+    { type: 'makeup', listId: 'side-makeup-list', emptyId: 'side-makeup-empty', ratio: '600 / 640' },
   ];
 
-  function readItems(key) {
+  function readItems(type) {
     try {
-      const raw = localStorage.getItem(key);
+      const raw = localStorage.getItem(getGalleryKey(type));
       return raw ? JSON.parse(raw) : [];
     } catch {
       return [];
@@ -1409,7 +1495,7 @@ document.addEventListener('keydown', (e) => {
     const empty = document.getElementById(cfg.emptyId);
     if (!list || !empty) return;
 
-    const items = readItems(cfg.key);
+    const items = readItems(cfg.type);
     empty.style.display = items.length === 0 ? 'block' : 'none';
     list.innerHTML = '';
 
@@ -1441,7 +1527,7 @@ document.addEventListener('keydown', (e) => {
     PANELS.forEach(renderPanel);
   }
 
-  // Refresh after any Save to Gallery click or tab switch
+  // Refresh after any Save to Gallery click, tab switch, or profile switch
   ['draw-save-gallery', 'mandala-save-gallery', 'mu-save-gallery'].forEach((id) => {
     document.getElementById(id)?.addEventListener('click', () => {
       setTimeout(refreshAllSides, 350);
@@ -1451,6 +1537,8 @@ document.addEventListener('keydown', (e) => {
   document.querySelectorAll('.tab').forEach((tab) => {
     tab.addEventListener('click', refreshAllSides);
   });
+
+  document.addEventListener('profileChanged', refreshAllSides);
 
   refreshAllSides();
 })();
