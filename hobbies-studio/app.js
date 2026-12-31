@@ -1542,3 +1542,68 @@ document.addEventListener('keydown', (e) => {
 
   refreshAllSides();
 })();
+
+// ============================================================
+// 6. READ-ONLY ARTWORK PREVIEW MODAL (Prompt 16)
+// ============================================================
+(function initArtworkModal() {
+  const modal = document.getElementById('artwork-modal');
+  const backdrop = document.getElementById('modal-backdrop');
+  const closeBtn = document.getElementById('modal-close');
+  const modalImg = document.getElementById('modal-img');
+  const modalTitle = document.getElementById('modal-title');
+  const modalDate = document.getElementById('modal-date');
+  const downloadBtn = document.getElementById('modal-download');
+  if (!modal) return;
+
+  let currentSrc = '';
+  let currentName = 'artwork';
+
+  function openModal(src, title, dateText) {
+    currentSrc = src;
+    currentName = (title || 'artwork').toLowerCase().replace(/\s+/g, '-');
+    modalImg.src = src;
+    modalImg.alt = title || 'Saved artwork';
+    modalTitle.textContent = title || 'Artwork Preview';
+    modalDate.textContent = dateText || '';
+    modal.hidden = false;
+  }
+
+  function closeModal() {
+    modal.hidden = true;
+    modalImg.src = '';
+  }
+
+  closeBtn.addEventListener('click', closeModal);
+  backdrop.addEventListener('click', closeModal);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.hidden) closeModal();
+  });
+
+  downloadBtn.addEventListener('click', () => {
+    if (!currentSrc) return;
+    const a = document.createElement('a');
+    a.download = `${currentName}.png`;
+    a.href = currentSrc;
+    a.click();
+  });
+
+  // Event delegation: clicking any old artwork card/thumbnail opens preview without altering canvas
+  document.addEventListener('click', (e) => {
+    const sideCard = e.target.closest('.side-history-card');
+    if (sideCard) {
+      const img = sideCard.querySelector('img');
+      const title = sideCard.querySelector('.side-history-card-title')?.textContent;
+      const dateText = sideCard.querySelector('.side-history-card-time')?.textContent;
+      if (img?.src) openModal(img.src, title, dateText);
+      return;
+    }
+
+    if (e.target.matches('.gallery-card img')) {
+      const card = e.target.closest('.gallery-card');
+      const title = card?.querySelector('.gallery-card-title')?.textContent;
+      const dateText = card?.querySelector('.gallery-card-time')?.textContent;
+      openModal(e.target.src, title, dateText);
+    }
+  });
+})();
