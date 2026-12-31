@@ -375,6 +375,37 @@
         </div>
 
         <div class="progress-hobbies" id="progress-hobbies-grid"></div>
+
+        <!-- Extra Feedback Quizzes Section (Prompt 28) -->
+        <div class="extra-quizzes-section">
+          <div class="gallery-page-hero" style="margin-top: 12px;">
+            <div>
+              <h3>More Creative Quizzes</h3>
+              <p class="hint">Share your favorite designs, colors, decorations &amp; experience. Saved separately for each profile.</p>
+            </div>
+          </div>
+
+          <div class="extra-quiz-grid" id="extra-quiz-grid">
+            <div class="hobby-progress-card">
+              <h3>🛏️ Dream Room Designer</h3>
+              <p class="hint" style="margin: 0;">6-question feedback quiz</p>
+              <span class="stage-status" id="eq-status-room">Not submitted yet</span>
+              <button type="button" class="action-btn primary" data-open-extra-quiz="room">Take Quiz</button>
+            </div>
+            <div class="hobby-progress-card">
+              <h3>🌷 Garden Creator</h3>
+              <p class="hint" style="margin: 0;">6-question feedback quiz</p>
+              <span class="stage-status" id="eq-status-garden">Not submitted yet</span>
+              <button type="button" class="action-btn primary" data-open-extra-quiz="garden">Take Quiz</button>
+            </div>
+            <div class="hobby-progress-card">
+              <h3>🐶 Cute Pet Creator</h3>
+              <p class="hint" style="margin: 0;">6-question feedback quiz</p>
+              <span class="stage-status" id="eq-status-pet">Not submitted yet</span>
+              <button type="button" class="action-btn primary" data-open-extra-quiz="pet">Take Quiz</button>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -515,6 +546,28 @@
         <div class="quiz-actions">
           <button type="button" id="muquiz-skip" class="action-btn">Skip</button>
           <button type="submit" id="muquiz-submit" class="action-btn primary" style="grid-column: auto;">Submit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Extra 6-Question Feedback Quiz Modal (Prompt 28) -->
+  <div id="extra-quiz-modal" class="artwork-modal" role="dialog" aria-modal="true" aria-labelledby="eq-modal-title" hidden>
+    <div class="artwork-modal-backdrop" id="eq-modal-backdrop"></div>
+    <div class="artwork-modal-content quiz-modal-content" style="max-width: 560px;">
+      <div class="artwork-modal-header">
+        <div>
+          <h3 id="eq-modal-title">Feedback Quiz</h3>
+          <p id="eq-modal-sub" class="hint" style="margin-top: 2px;">Answer 6 quick questions about your experience.</p>
+        </div>
+        <button type="button" id="eq-modal-close" class="chip-btn" aria-label="Close quiz">✕</button>
+      </div>
+      <form id="eq-modal-form" class="quiz-body" style="overflow-y: auto; max-height: 70vh;">
+        <div id="eq-questions-container" class="eq-questions-wrap"></div>
+        <p id="eq-modal-thanks" class="quiz-thanks" hidden></p>
+        <div class="quiz-actions">
+          <button type="button" id="eq-modal-skip" class="action-btn">Skip</button>
+          <button type="submit" id="eq-modal-submit" class="action-btn primary" style="grid-column: auto;">Submit</button>
         </div>
       </form>
     </div>

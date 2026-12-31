@@ -2115,6 +2115,498 @@ document.addEventListener('keydown', (e) => {
 })();
 
 // ============================================================
+// 15. EXTRA 6-QUESTION FEEDBACK QUIZZES (Prompt 28)
+// ============================================================
+(function initExtraQuizzes() {
+  const modal = document.getElementById('extra-quiz-modal');
+  const backdrop = document.getElementById('eq-modal-backdrop');
+  const closeBtn = document.getElementById('eq-modal-close');
+  const skipBtn = document.getElementById('eq-modal-skip');
+  const form = document.getElementById('eq-modal-form');
+  const titleEl = document.getElementById('eq-modal-title');
+  const subEl = document.getElementById('eq-modal-sub');
+  const questionsEl = document.getElementById('eq-questions-container');
+  const thanksEl = document.getElementById('eq-modal-thanks');
+  if (!modal || !form || !questionsEl) return;
+
+  const QUIZZES = {
+    room: {
+      title: '🛏️ Dream Room Designer Quiz',
+      sub: 'Tell us about your favorite room designs, colors & decor!',
+      thanks: 'Lovely! Your Dream Room feedback is saved! 🛏️✨',
+      questions: [
+        { id: 'q1', text: '1. Which room style is your favorite?', opts: ['Cozy Aesthetic', 'Minimal Modern', 'Boho Chic', 'Pastel Dream'] },
+        { id: 'q2', text: '2. Favorite color palette for your room?', opts: ['Soft Lavender', 'Warm Beige', 'Sky Blue', 'Blush Pink'] },
+        { id: 'q3', text: '3. Favorite room decoration?', opts: ['Fairy Lights', 'Indoor Plants', 'Wall Posters', 'Fluffy Rugs'] },
+        { id: 'q4', text: '4. Did you find designing easy to use?', opts: ['Super Easy', 'Mostly Easy', 'A Bit Tricky'] },
+        { id: 'q5', text: '5. How did designing make you feel?', opts: ['Happy', 'Relaxed', 'Inspired', 'Creative'] },
+        { id: 'q6', text: '6. Would you design another dream room?', opts: ['Yes, definitely!', 'Maybe later', 'Not sure'] },
+      ],
+    },
+    garden: {
+      title: '🌷 Garden Creator Quiz',
+      sub: 'Share your favorite flowers, garden colors & experience!',
+      thanks: 'Wonderful! Your Garden Creator feedback is saved! 🌷✨',
+      questions: [
+        { id: 'q1', text: '1. Favorite garden design style?', opts: ['Flower Meadow', 'Zen Corner', 'Cottage Garden', 'Balcony Oasis'] },
+        { id: 'q2', text: '2. Favorite flower color theme?', opts: ['Sunflower Gold', 'Rose Pink', 'Lavender Purple', 'Rainbow Mix'] },
+        { id: 'q3', text: '3. Favorite garden decoration?', opts: ['Fountain', 'Wooden Bench', 'Lanterns', 'Stone Path'] },
+        { id: 'q4', text: '4. How relaxing was the activity?', opts: ['Very Relaxing', 'Somewhat', 'Neutral'] },
+        { id: 'q5', text: '5. Was placing items easy and fun?', opts: ['Super Easy', 'Pretty Good', 'Needs Polish'] },
+        { id: 'q6', text: '6. Would you create another garden?', opts: ['Yes, definitely!', 'Maybe later', 'Not sure'] },
+      ],
+    },
+    pet: {
+      title: '🐶 Cute Pet Creator Quiz',
+      sub: 'Tell us about your favorite pet, colors & accessories!',
+      thanks: 'Adorable! Your Cute Pet Creator feedback is saved! 🐶✨',
+      questions: [
+        { id: 'q1', text: '1. Favorite pet to design?', opts: ['Puppy', 'Kitten', 'Bunny', 'Hamster'] },
+        { id: 'q2', text: '2. Favorite fur or theme color?', opts: ['Cream & Brown', 'Soft Grey', 'Golden', 'Pastel Fantasy'] },
+        { id: 'q3', text: '3. Favorite cute accessory?', opts: ['Bow Tie', 'Flower Crown', 'Tiny Hat', 'Bell Collar'] },
+        { id: 'q4', text: '4. How fun was customizing your pet?', opts: ['Loved It!', 'Pretty Fun', 'It Was Okay'] },
+        { id: 'q5', text: '5. Did you find the controls easy?', opts: ['Super Easy', 'Mostly Easy', 'A Bit Tricky'] },
+        { id: 'q6', text: '6. Would you make more cute pets?', opts: ['Yes, definitely!', 'Maybe later', 'Not sure'] },
+      ],
+    },
+  };
+
+  let currentKey = 'room';
+  let answers = {};
+
+  function storageKey(key) {
+    return `creativeStudio_${getActiveProfile()}_extraQuiz_${key}`;
+  }
+
+  function readSaved(key) {
+    try {
+      const raw = localStorage.getItem(storageKey(key));
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function updateStatuses() {
+    Object.keys(QUIZZES).forEach((key) => {
+      const el = document.getElementById(`eq-status-${key}`);
+      if (!el) return;
+      const saved = readSaved(key);
+      el.textContent = saved ? `Saved ✓ (${saved.date})` : 'Not submitted yet';
+    });
+  }
+
+  function openQuiz(key) {
+    const cfg = QUIZZES[key];
+    if (!cfg) return;
+    currentKey = key;
+    const saved = readSaved(key);
+    answers = saved ? { ...saved.answers } : {};
+
+    titleEl.textContent = cfg.title;
+    subEl.textContent = cfg.sub;
+    thanksEl.hidden = true;
+    thanksEl.textContent = '';
+    questionsEl.innerHTML = '';
+
+    cfg.questions.forEach((q) => {
+      const group = document.createElement('div');
+      group.className = 'control-group';
+
+      const label = document.createElement('label');
+      label.textContent = q.text;
+      group.appendChild(label);
+
+      const row = document.createElement('div');
+      row.className = 'btn-row quiz-options';
+      q.opts.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip-btn';
+        btn.textContent = opt;
+        if (answers[q.id] === opt) btn.classList.add('active');
+        btn.addEventListener('click', () => {
+          answers[q.id] = opt;
+          row.querySelectorAll('.chip-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        });
+        row.appendChild(btn);
+      });
+
+      group.appendChild(row);
+      questionsEl.appendChild(group);
+    });
+
+    modal.hidden = false;
+  }
+
+  function closeQuiz() {
+    modal.hidden = true;
+  }
+
+  document.querySelectorAll('[data-open-extra-quiz]').forEach((btn) => {
+    btn.addEventListener('click', () => openQuiz(btn.dataset.openExtraQuiz));
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const cfg = QUIZZES[currentKey];
+    if (Object.keys(answers).length === 0) {
+      thanksEl.textContent = 'Please answer at least one question, or press Skip!';
+      thanksEl.hidden = false;
+      return;
+    }
+    const payload = {
+      answers,
+      date: new Date().toLocaleDateString(),
+    };
+    localStorage.setItem(storageKey(currentKey), JSON.stringify(payload));
+    updateStatuses();
+    thanksEl.textContent = cfg.thanks;
+    thanksEl.hidden = false;
+    setTimeout(() => {
+      closeQuiz();
+      document.dispatchEvent(new CustomEvent('activityCompleted', { detail: { activity: cfg.title } }));
+    }, 1200);
+  });
+
+  closeBtn.addEventListener('click', closeQuiz);
+  skipBtn.addEventListener('click', closeQuiz);
+  backdrop.addEventListener('click', closeQuiz);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.hidden) closeQuiz();
+  });
+  document.addEventListener('profileChanged', updateStatuses);
+
+  updateStatuses();
+})();
+
+// ============================================================
+// 12. DAILY NEW DESIGNS CHALLENGE (Prompt 23)
+// ============================================================
+(function initDailyChallenge() {
+  const dateEl = document.getElementById('daily-date');
+  const drawEl = document.getElementById('daily-drawing-prompt');
+  const mandalaEl = document.getElementById('daily-mandala-prompt');
+  const makeupEl = document.getElementById('daily-makeup-prompt');
+  if (!dateEl || !drawEl || !mandalaEl || !makeupEl) return;
+
+  const drawingPrompts = [
+    'Sketch a cozy rainy-day window',
+    'Draw a blooming garden butterfly',
+    'Doodle a dreamy night sky & moon',
+    'Paint a colorful sunset beach',
+    'Sketch your favorite dessert cup',
+    'Draw a peaceful mountain lake',
+    'Create a playful geometric pattern',
+  ];
+
+  const mandalaPrompts = [
+    'Lotus Bloom in sunset pinks & golds',
+    'Starburst in cool ocean blues',
+    'Floral Lace in pastel lavender & mint',
+    'Lotus Bloom with emerald & gold rings',
+    'Starburst using warm autumn shades',
+    'Floral Lace in classic berry & cream',
+    'Rainbow petals — one color per ring',
+  ];
+
+  const makeupPrompts = [
+    'Soft peach blush & glossy rose lips',
+    'Shimmering gold eyeshadow & winged liner',
+    'Lavender glam with berry lipstick',
+    'Fresh natural glow & coral lips',
+    'Bronze goddess eyes & nude lip',
+    'Sky-blue pop of eyeshadow & pink blush',
+    'Plum evening glam with classic liner',
+  ];
+
+  const now = new Date();
+  const start = new Date(now.getFullYear(), 0, 0);
+  const dayOfYear = Math.floor((now - start) / 86400000);
+
+  dateEl.textContent = now.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+  drawEl.textContent = drawingPrompts[dayOfYear % drawingPrompts.length];
+  mandalaEl.textContent = mandalaPrompts[dayOfYear % mandalaPrompts.length];
+  makeupEl.textContent = makeupPrompts[dayOfYear % makeupPrompts.length];
+})();
+
+// ============================================================
+// 13. PROGRESS PAGE (Prompt 24)
+// ============================================================
+(function initProgressPage() {
+  const profileLabel = document.getElementById('progress-profile-label');
+  const totalSavedEl = document.getElementById('stat-total-saved');
+  const totalCompletedEl = document.getElementById('stat-total-completed');
+  const totalMoodsEl = document.getElementById('stat-total-moods');
+  const grid = document.getElementById('progress-hobbies-grid');
+  if (!grid || !totalSavedEl) return;
+
+  const HOBBIES = [
+    { type: 'drawing', name: '✏️ Drawing', activity: 'Drawing' },
+    { type: 'mandala', name: '🌸 Mandala Art', activity: 'Mandala' },
+    { type: 'makeup', name: '💄 Makeup Artist', activity: 'Makeup' },
+  ];
+
+  function readJSON(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function completedKey(type) {
+    return `creativeStudio_${getActiveProfile()}_completed_${type}`;
+  }
+
+  function bumpCompleted(type) {
+    const count = Number(localStorage.getItem(completedKey(type)) || 0) + 1;
+    localStorage.setItem(completedKey(type), String(count));
+  }
+
+  function renderProgress() {
+    const activeId = getActiveProfile();
+    const profileObj = getProfiles().find((p) => p.id === activeId);
+    if (profileLabel) profileLabel.textContent = `Profile: ${profileObj ? profileObj.name : activeId}`;
+
+    let totalSaved = 0;
+    let totalCompleted = 0;
+    let totalMoods = 0;
+    grid.innerHTML = '';
+
+    HOBBIES.forEach((h) => {
+      const saved = readJSON(getGalleryKey(h.type), []).length;
+      const completed = Number(localStorage.getItem(completedKey(h.type)) || 0);
+      const mood = readJSON(`creativeStudio_${activeId}_mood_${h.type}`, { before: '', after: '' });
+      const hasMood = mood.before || mood.after;
+      if (hasMood) totalMoods += 1;
+
+      totalSaved += saved;
+      totalCompleted += completed;
+
+      const card = document.createElement('div');
+      card.className = 'hobby-progress-card';
+      card.innerHTML = `
+        <h3>${h.name}</h3>
+        <div class="hobby-progress-row"><span>Saved Artworks</span><strong>${saved}</strong></div>
+        <div class="hobby-progress-row"><span>Completed Quizzes</span><strong>${completed}</strong></div>
+        <div class="hobby-progress-row"><span>Mood Before</span><strong>${mood.before || '—'}</strong></div>
+        <div class="hobby-progress-row"><span>Mood After</span><strong>${mood.after || '—'}</strong></div>
+      `;
+      grid.appendChild(card);
+    });
+
+    totalSavedEl.textContent = String(totalSaved);
+    totalCompletedEl.textContent = String(totalCompleted);
+    totalMoodsEl.textContent = String(totalMoods);
+  }
+
+  document.addEventListener('activityCompleted', (e) => {
+    const name = String(e.detail?.activity || '').toLowerCase();
+    if (name.includes('mandala')) bumpCompleted('mandala');
+    else if (name.includes('makeup')) bumpCompleted('makeup');
+    else bumpCompleted('drawing');
+    renderProgress();
+  });
+
+  document.querySelector('.tab[data-tab="progress"]')?.addEventListener('click', renderProgress);
+  document.addEventListener('profileChanged', renderProgress);
+
+  renderProgress();
+})();
+
+// ============================================================
+// 14. TEACHER QUICK-TRY MODE (Prompt 25)
+// ============================================================
+(function initTeacherTry() {
+  const btn = document.getElementById('teacher-try-btn');
+  const profileSelect = document.getElementById('profile-select');
+  if (!btn || !profileSelect) return;
+
+  btn.addEventListener('click', () => {
+    setActiveProfile('teacher');
+    profileSelect.value = 'teacher';
+
+    // Open Drawing tab with a fresh blank canvas so the teacher can start immediately
+    const drawTab = document.querySelector('.tab[data-tab="drawing"]');
+    drawTab?.click();
+    document.getElementById('draw-new')?.click();
+
+    const status = document.getElementById('draw-status');
+    if (status) {
+      status.textContent = 'Teacher mode: Draw → Save to Gallery → Quiz!';
+    }
+  });
+})();
+
+// ============================================================
+// 15. EXTRA 6-QUESTION FEEDBACK QUIZZES (Prompt 28)
+// ============================================================
+(function initExtraQuizzes() {
+  const modal = document.getElementById('extra-quiz-modal');
+  const backdrop = document.getElementById('eq-modal-backdrop');
+  const closeBtn = document.getElementById('eq-modal-close');
+  const skipBtn = document.getElementById('eq-modal-skip');
+  const form = document.getElementById('eq-modal-form');
+  const titleEl = document.getElementById('eq-modal-title');
+  const subEl = document.getElementById('eq-modal-sub');
+  const questionsEl = document.getElementById('eq-questions-container');
+  const thanksEl = document.getElementById('eq-modal-thanks');
+  if (!modal || !form || !questionsEl) return;
+
+  const QUIZZES = {
+    room: {
+      title: '🛏️ Dream Room Designer Quiz',
+      sub: 'Tell us about your favorite room designs, colors & decor!',
+      thanks: 'Lovely! Your Dream Room feedback is saved! 🛏️✨',
+      questions: [
+        { id: 'q1', text: '1. Which room style is your favorite?', opts: ['Cozy Aesthetic', 'Minimal Modern', 'Boho Chic', 'Pastel Dream'] },
+        { id: 'q2', text: '2. Favorite color palette for your room?', opts: ['Soft Lavender', 'Warm Beige', 'Sky Blue', 'Blush Pink'] },
+        { id: 'q3', text: '3. Favorite room decoration?', opts: ['Fairy Lights', 'Indoor Plants', 'Wall Posters', 'Fluffy Rugs'] },
+        { id: 'q4', text: '4. Did you find designing easy to use?', opts: ['Super Easy', 'Mostly Easy', 'A Bit Tricky'] },
+        { id: 'q5', text: '5. How did designing make you feel?', opts: ['Happy', 'Relaxed', 'Inspired', 'Creative'] },
+        { id: 'q6', text: '6. Would you design another dream room?', opts: ['Yes, definitely!', 'Maybe later', 'Not sure'] },
+      ],
+    },
+    garden: {
+      title: '🌷 Garden Creator Quiz',
+      sub: 'Share your favorite flowers, garden colors & experience!',
+      thanks: 'Wonderful! Your Garden Creator feedback is saved! 🌷✨',
+      questions: [
+        { id: 'q1', text: '1. Favorite garden design style?', opts: ['Flower Meadow', 'Zen Corner', 'Cottage Garden', 'Balcony Oasis'] },
+        { id: 'q2', text: '2. Favorite flower color theme?', opts: ['Sunflower Gold', 'Rose Pink', 'Lavender Purple', 'Rainbow Mix'] },
+        { id: 'q3', text: '3. Favorite garden decoration?', opts: ['Fountain', 'Wooden Bench', 'Lanterns', 'Stone Path'] },
+        { id: 'q4', text: '4. How relaxing was the activity?', opts: ['Very Relaxing', 'Somewhat', 'Neutral'] },
+        { id: 'q5', text: '5. Was placing items easy and fun?', opts: ['Super Easy', 'Pretty Good', 'Needs Polish'] },
+        { id: 'q6', text: '6. Would you create another garden?', opts: ['Yes, definitely!', 'Maybe later', 'Not sure'] },
+      ],
+    },
+    pet: {
+      title: '🐶 Cute Pet Creator Quiz',
+      sub: 'Tell us about your favorite pet, colors & accessories!',
+      thanks: 'Adorable! Your Cute Pet Creator feedback is saved! 🐶✨',
+      questions: [
+        { id: 'q1', text: '1. Favorite pet to design?', opts: ['Puppy', 'Kitten', 'Bunny', 'Hamster'] },
+        { id: 'q2', text: '2. Favorite fur or theme color?', opts: ['Cream & Brown', 'Soft Grey', 'Golden', 'Pastel Fantasy'] },
+        { id: 'q3', text: '3. Favorite cute accessory?', opts: ['Bow Tie', 'Flower Crown', 'Tiny Hat', 'Bell Collar'] },
+        { id: 'q4', text: '4. How fun was customizing your pet?', opts: ['Loved It!', 'Pretty Fun', 'It Was Okay'] },
+        { id: 'q5', text: '5. Did you find the controls easy?', opts: ['Super Easy', 'Mostly Easy', 'A Bit Tricky'] },
+        { id: 'q6', text: '6. Would you make more cute pets?', opts: ['Yes, definitely!', 'Maybe later', 'Not sure'] },
+      ],
+    },
+  };
+
+  let currentKey = 'room';
+  let answers = {};
+
+  function storageKey(key) {
+    return `creativeStudio_${getActiveProfile()}_extraQuiz_${key}`;
+  }
+
+  function readSaved(key) {
+    try {
+      const raw = localStorage.getItem(storageKey(key));
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function updateStatuses() {
+    Object.keys(QUIZZES).forEach((key) => {
+      const el = document.getElementById(`eq-status-${key}`);
+      if (!el) return;
+      const saved = readSaved(key);
+      el.textContent = saved ? `Saved ✓ (${saved.date})` : 'Not submitted yet';
+    });
+  }
+
+  function openQuiz(key) {
+    const cfg = QUIZZES[key];
+    if (!cfg) return;
+    currentKey = key;
+    const saved = readSaved(key);
+    answers = saved ? { ...saved.answers } : {};
+
+    titleEl.textContent = cfg.title;
+    subEl.textContent = cfg.sub;
+    thanksEl.hidden = true;
+    thanksEl.textContent = '';
+    questionsEl.innerHTML = '';
+
+    cfg.questions.forEach((q) => {
+      const group = document.createElement('div');
+      group.className = 'control-group';
+
+      const label = document.createElement('label');
+      label.textContent = q.text;
+      group.appendChild(label);
+
+      const row = document.createElement('div');
+      row.className = 'btn-row quiz-options';
+      q.opts.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip-btn';
+        btn.textContent = opt;
+        if (answers[q.id] === opt) btn.classList.add('active');
+        btn.addEventListener('click', () => {
+          answers[q.id] = opt;
+          row.querySelectorAll('.chip-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        });
+        row.appendChild(btn);
+      });
+
+      group.appendChild(row);
+      questionsEl.appendChild(group);
+    });
+
+    modal.hidden = false;
+  }
+
+  function closeQuiz() {
+    modal.hidden = true;
+  }
+
+  document.querySelectorAll('[data-open-extra-quiz]').forEach((btn) => {
+    btn.addEventListener('click', () => openQuiz(btn.dataset.openExtraQuiz));
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const cfg = QUIZZES[currentKey];
+    if (Object.keys(answers).length === 0) {
+      thanksEl.textContent = 'Please answer at least one question, or press Skip!';
+      thanksEl.hidden = false;
+      return;
+    }
+    const payload = {
+      answers,
+      date: new Date().toLocaleDateString(),
+    };
+    localStorage.setItem(storageKey(currentKey), JSON.stringify(payload));
+    updateStatuses();
+    thanksEl.textContent = cfg.thanks;
+    thanksEl.hidden = false;
+    setTimeout(() => {
+      closeQuiz();
+      document.dispatchEvent(new CustomEvent('activityCompleted', { detail: { activity: cfg.title } }));
+    }, 1200);
+  });
+
+  closeBtn.addEventListener('click', closeQuiz);
+  skipBtn.addEventListener('click', closeQuiz);
+  backdrop.addEventListener('click', closeQuiz);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.hidden) closeQuiz();
+  });
+  document.addEventListener('profileChanged', updateStatuses);
+
+  updateStatuses();
+})();
+
+// ============================================================
 // 8. FRIENDLY MANDALA QUIZ MODAL (Prompt 19)
 // ============================================================
 (function initMandalaQuiz() {
@@ -2517,4 +3009,496 @@ document.addEventListener('keydown', (e) => {
       status.textContent = 'Teacher mode: Draw → Save to Gallery → Quiz!';
     }
   });
+})();
+
+// ============================================================
+// 15. EXTRA 6-QUESTION FEEDBACK QUIZZES (Prompt 28)
+// ============================================================
+(function initExtraQuizzes() {
+  const modal = document.getElementById('extra-quiz-modal');
+  const backdrop = document.getElementById('eq-modal-backdrop');
+  const closeBtn = document.getElementById('eq-modal-close');
+  const skipBtn = document.getElementById('eq-modal-skip');
+  const form = document.getElementById('eq-modal-form');
+  const titleEl = document.getElementById('eq-modal-title');
+  const subEl = document.getElementById('eq-modal-sub');
+  const questionsEl = document.getElementById('eq-questions-container');
+  const thanksEl = document.getElementById('eq-modal-thanks');
+  if (!modal || !form || !questionsEl) return;
+
+  const QUIZZES = {
+    room: {
+      title: '🛏️ Dream Room Designer Quiz',
+      sub: 'Tell us about your favorite room designs, colors & decor!',
+      thanks: 'Lovely! Your Dream Room feedback is saved! 🛏️✨',
+      questions: [
+        { id: 'q1', text: '1. Which room style is your favorite?', opts: ['Cozy Aesthetic', 'Minimal Modern', 'Boho Chic', 'Pastel Dream'] },
+        { id: 'q2', text: '2. Favorite color palette for your room?', opts: ['Soft Lavender', 'Warm Beige', 'Sky Blue', 'Blush Pink'] },
+        { id: 'q3', text: '3. Favorite room decoration?', opts: ['Fairy Lights', 'Indoor Plants', 'Wall Posters', 'Fluffy Rugs'] },
+        { id: 'q4', text: '4. Did you find designing easy to use?', opts: ['Super Easy', 'Mostly Easy', 'A Bit Tricky'] },
+        { id: 'q5', text: '5. How did designing make you feel?', opts: ['Happy', 'Relaxed', 'Inspired', 'Creative'] },
+        { id: 'q6', text: '6. Would you design another dream room?', opts: ['Yes, definitely!', 'Maybe later', 'Not sure'] },
+      ],
+    },
+    garden: {
+      title: '🌷 Garden Creator Quiz',
+      sub: 'Share your favorite flowers, garden colors & experience!',
+      thanks: 'Wonderful! Your Garden Creator feedback is saved! 🌷✨',
+      questions: [
+        { id: 'q1', text: '1. Favorite garden design style?', opts: ['Flower Meadow', 'Zen Corner', 'Cottage Garden', 'Balcony Oasis'] },
+        { id: 'q2', text: '2. Favorite flower color theme?', opts: ['Sunflower Gold', 'Rose Pink', 'Lavender Purple', 'Rainbow Mix'] },
+        { id: 'q3', text: '3. Favorite garden decoration?', opts: ['Fountain', 'Wooden Bench', 'Lanterns', 'Stone Path'] },
+        { id: 'q4', text: '4. How relaxing was the activity?', opts: ['Very Relaxing', 'Somewhat', 'Neutral'] },
+        { id: 'q5', text: '5. Was placing items easy and fun?', opts: ['Super Easy', 'Pretty Good', 'Needs Polish'] },
+        { id: 'q6', text: '6. Would you create another garden?', opts: ['Yes, definitely!', 'Maybe later', 'Not sure'] },
+      ],
+    },
+    pet: {
+      title: '🐶 Cute Pet Creator Quiz',
+      sub: 'Tell us about your favorite pet, colors & accessories!',
+      thanks: 'Adorable! Your Cute Pet Creator feedback is saved! 🐶✨',
+      questions: [
+        { id: 'q1', text: '1. Favorite pet to design?', opts: ['Puppy', 'Kitten', 'Bunny', 'Hamster'] },
+        { id: 'q2', text: '2. Favorite fur or theme color?', opts: ['Cream & Brown', 'Soft Grey', 'Golden', 'Pastel Fantasy'] },
+        { id: 'q3', text: '3. Favorite cute accessory?', opts: ['Bow Tie', 'Flower Crown', 'Tiny Hat', 'Bell Collar'] },
+        { id: 'q4', text: '4. How fun was customizing your pet?', opts: ['Loved It!', 'Pretty Fun', 'It Was Okay'] },
+        { id: 'q5', text: '5. Did you find the controls easy?', opts: ['Super Easy', 'Mostly Easy', 'A Bit Tricky'] },
+        { id: 'q6', text: '6. Would you make more cute pets?', opts: ['Yes, definitely!', 'Maybe later', 'Not sure'] },
+      ],
+    },
+  };
+
+  let currentKey = 'room';
+  let answers = {};
+
+  function storageKey(key) {
+    return `creativeStudio_${getActiveProfile()}_extraQuiz_${key}`;
+  }
+
+  function readSaved(key) {
+    try {
+      const raw = localStorage.getItem(storageKey(key));
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function updateStatuses() {
+    Object.keys(QUIZZES).forEach((key) => {
+      const el = document.getElementById(`eq-status-${key}`);
+      if (!el) return;
+      const saved = readSaved(key);
+      el.textContent = saved ? `Saved ✓ (${saved.date})` : 'Not submitted yet';
+    });
+  }
+
+  function openQuiz(key) {
+    const cfg = QUIZZES[key];
+    if (!cfg) return;
+    currentKey = key;
+    const saved = readSaved(key);
+    answers = saved ? { ...saved.answers } : {};
+
+    titleEl.textContent = cfg.title;
+    subEl.textContent = cfg.sub;
+    thanksEl.hidden = true;
+    thanksEl.textContent = '';
+    questionsEl.innerHTML = '';
+
+    cfg.questions.forEach((q) => {
+      const group = document.createElement('div');
+      group.className = 'control-group';
+
+      const label = document.createElement('label');
+      label.textContent = q.text;
+      group.appendChild(label);
+
+      const row = document.createElement('div');
+      row.className = 'btn-row quiz-options';
+      q.opts.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip-btn';
+        btn.textContent = opt;
+        if (answers[q.id] === opt) btn.classList.add('active');
+        btn.addEventListener('click', () => {
+          answers[q.id] = opt;
+          row.querySelectorAll('.chip-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        });
+        row.appendChild(btn);
+      });
+
+      group.appendChild(row);
+      questionsEl.appendChild(group);
+    });
+
+    modal.hidden = false;
+  }
+
+  function closeQuiz() {
+    modal.hidden = true;
+  }
+
+  document.querySelectorAll('[data-open-extra-quiz]').forEach((btn) => {
+    btn.addEventListener('click', () => openQuiz(btn.dataset.openExtraQuiz));
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const cfg = QUIZZES[currentKey];
+    if (Object.keys(answers).length === 0) {
+      thanksEl.textContent = 'Please answer at least one question, or press Skip!';
+      thanksEl.hidden = false;
+      return;
+    }
+    const payload = {
+      answers,
+      date: new Date().toLocaleDateString(),
+    };
+    localStorage.setItem(storageKey(currentKey), JSON.stringify(payload));
+    updateStatuses();
+    thanksEl.textContent = cfg.thanks;
+    thanksEl.hidden = false;
+    setTimeout(() => {
+      closeQuiz();
+      document.dispatchEvent(new CustomEvent('activityCompleted', { detail: { activity: cfg.title } }));
+    }, 1200);
+  });
+
+  closeBtn.addEventListener('click', closeQuiz);
+  skipBtn.addEventListener('click', closeQuiz);
+  backdrop.addEventListener('click', closeQuiz);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.hidden) closeQuiz();
+  });
+  document.addEventListener('profileChanged', updateStatuses);
+
+  updateStatuses();
+})();
+
+// ============================================================
+// 12. DAILY NEW DESIGNS CHALLENGE (Prompt 23)
+// ============================================================
+(function initDailyChallenge() {
+  const dateEl = document.getElementById('daily-date');
+  const drawEl = document.getElementById('daily-drawing-prompt');
+  const mandalaEl = document.getElementById('daily-mandala-prompt');
+  const makeupEl = document.getElementById('daily-makeup-prompt');
+  if (!dateEl || !drawEl || !mandalaEl || !makeupEl) return;
+
+  const drawingPrompts = [
+    'Sketch a cozy rainy-day window',
+    'Draw a blooming garden butterfly',
+    'Doodle a dreamy night sky & moon',
+    'Paint a colorful sunset beach',
+    'Sketch your favorite dessert cup',
+    'Draw a peaceful mountain lake',
+    'Create a playful geometric pattern',
+  ];
+
+  const mandalaPrompts = [
+    'Lotus Bloom in sunset pinks & golds',
+    'Starburst in cool ocean blues',
+    'Floral Lace in pastel lavender & mint',
+    'Lotus Bloom with emerald & gold rings',
+    'Starburst using warm autumn shades',
+    'Floral Lace in classic berry & cream',
+    'Rainbow petals — one color per ring',
+  ];
+
+  const makeupPrompts = [
+    'Soft peach blush & glossy rose lips',
+    'Shimmering gold eyeshadow & winged liner',
+    'Lavender glam with berry lipstick',
+    'Fresh natural glow & coral lips',
+    'Bronze goddess eyes & nude lip',
+    'Sky-blue pop of eyeshadow & pink blush',
+    'Plum evening glam with classic liner',
+  ];
+
+  const now = new Date();
+  const start = new Date(now.getFullYear(), 0, 0);
+  const dayOfYear = Math.floor((now - start) / 86400000);
+
+  dateEl.textContent = now.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+  drawEl.textContent = drawingPrompts[dayOfYear % drawingPrompts.length];
+  mandalaEl.textContent = mandalaPrompts[dayOfYear % mandalaPrompts.length];
+  makeupEl.textContent = makeupPrompts[dayOfYear % makeupPrompts.length];
+})();
+
+// ============================================================
+// 13. PROGRESS PAGE (Prompt 24)
+// ============================================================
+(function initProgressPage() {
+  const profileLabel = document.getElementById('progress-profile-label');
+  const totalSavedEl = document.getElementById('stat-total-saved');
+  const totalCompletedEl = document.getElementById('stat-total-completed');
+  const totalMoodsEl = document.getElementById('stat-total-moods');
+  const grid = document.getElementById('progress-hobbies-grid');
+  if (!grid || !totalSavedEl) return;
+
+  const HOBBIES = [
+    { type: 'drawing', name: '✏️ Drawing', activity: 'Drawing' },
+    { type: 'mandala', name: '🌸 Mandala Art', activity: 'Mandala' },
+    { type: 'makeup', name: '💄 Makeup Artist', activity: 'Makeup' },
+  ];
+
+  function readJSON(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function completedKey(type) {
+    return `creativeStudio_${getActiveProfile()}_completed_${type}`;
+  }
+
+  function bumpCompleted(type) {
+    const count = Number(localStorage.getItem(completedKey(type)) || 0) + 1;
+    localStorage.setItem(completedKey(type), String(count));
+  }
+
+  function renderProgress() {
+    const activeId = getActiveProfile();
+    const profileObj = getProfiles().find((p) => p.id === activeId);
+    if (profileLabel) profileLabel.textContent = `Profile: ${profileObj ? profileObj.name : activeId}`;
+
+    let totalSaved = 0;
+    let totalCompleted = 0;
+    let totalMoods = 0;
+    grid.innerHTML = '';
+
+    HOBBIES.forEach((h) => {
+      const saved = readJSON(getGalleryKey(h.type), []).length;
+      const completed = Number(localStorage.getItem(completedKey(h.type)) || 0);
+      const mood = readJSON(`creativeStudio_${activeId}_mood_${h.type}`, { before: '', after: '' });
+      const hasMood = mood.before || mood.after;
+      if (hasMood) totalMoods += 1;
+
+      totalSaved += saved;
+      totalCompleted += completed;
+
+      const card = document.createElement('div');
+      card.className = 'hobby-progress-card';
+      card.innerHTML = `
+        <h3>${h.name}</h3>
+        <div class="hobby-progress-row"><span>Saved Artworks</span><strong>${saved}</strong></div>
+        <div class="hobby-progress-row"><span>Completed Quizzes</span><strong>${completed}</strong></div>
+        <div class="hobby-progress-row"><span>Mood Before</span><strong>${mood.before || '—'}</strong></div>
+        <div class="hobby-progress-row"><span>Mood After</span><strong>${mood.after || '—'}</strong></div>
+      `;
+      grid.appendChild(card);
+    });
+
+    totalSavedEl.textContent = String(totalSaved);
+    totalCompletedEl.textContent = String(totalCompleted);
+    totalMoodsEl.textContent = String(totalMoods);
+  }
+
+  document.addEventListener('activityCompleted', (e) => {
+    const name = String(e.detail?.activity || '').toLowerCase();
+    if (name.includes('mandala')) bumpCompleted('mandala');
+    else if (name.includes('makeup')) bumpCompleted('makeup');
+    else bumpCompleted('drawing');
+    renderProgress();
+  });
+
+  document.querySelector('.tab[data-tab="progress"]')?.addEventListener('click', renderProgress);
+  document.addEventListener('profileChanged', renderProgress);
+
+  renderProgress();
+})();
+
+// ============================================================
+// 14. TEACHER QUICK-TRY MODE (Prompt 25)
+// ============================================================
+(function initTeacherTry() {
+  const btn = document.getElementById('teacher-try-btn');
+  const profileSelect = document.getElementById('profile-select');
+  if (!btn || !profileSelect) return;
+
+  btn.addEventListener('click', () => {
+    setActiveProfile('teacher');
+    profileSelect.value = 'teacher';
+
+    // Open Drawing tab with a fresh blank canvas so the teacher can start immediately
+    const drawTab = document.querySelector('.tab[data-tab="drawing"]');
+    drawTab?.click();
+    document.getElementById('draw-new')?.click();
+
+    const status = document.getElementById('draw-status');
+    if (status) {
+      status.textContent = 'Teacher mode: Draw → Save to Gallery → Quiz!';
+    }
+  });
+})();
+
+// ============================================================
+// 15. EXTRA 6-QUESTION FEEDBACK QUIZZES (Prompt 28)
+// ============================================================
+(function initExtraQuizzes() {
+  const modal = document.getElementById('extra-quiz-modal');
+  const backdrop = document.getElementById('eq-modal-backdrop');
+  const closeBtn = document.getElementById('eq-modal-close');
+  const skipBtn = document.getElementById('eq-modal-skip');
+  const form = document.getElementById('eq-modal-form');
+  const titleEl = document.getElementById('eq-modal-title');
+  const subEl = document.getElementById('eq-modal-sub');
+  const questionsEl = document.getElementById('eq-questions-container');
+  const thanksEl = document.getElementById('eq-modal-thanks');
+  if (!modal || !form || !questionsEl) return;
+
+  const QUIZZES = {
+    room: {
+      title: '🛏️ Dream Room Designer Quiz',
+      sub: 'Tell us about your favorite room designs, colors & decor!',
+      thanks: 'Lovely! Your Dream Room feedback is saved! 🛏️✨',
+      questions: [
+        { id: 'q1', text: '1. Which room style is your favorite?', opts: ['Cozy Aesthetic', 'Minimal Modern', 'Boho Chic', 'Pastel Dream'] },
+        { id: 'q2', text: '2. Favorite color palette for your room?', opts: ['Soft Lavender', 'Warm Beige', 'Sky Blue', 'Blush Pink'] },
+        { id: 'q3', text: '3. Favorite room decoration?', opts: ['Fairy Lights', 'Indoor Plants', 'Wall Posters', 'Fluffy Rugs'] },
+        { id: 'q4', text: '4. Did you find designing easy to use?', opts: ['Super Easy', 'Mostly Easy', 'A Bit Tricky'] },
+        { id: 'q5', text: '5. How did designing make you feel?', opts: ['Happy', 'Relaxed', 'Inspired', 'Creative'] },
+        { id: 'q6', text: '6. Would you design another dream room?', opts: ['Yes, definitely!', 'Maybe later', 'Not sure'] },
+      ],
+    },
+    garden: {
+      title: '🌷 Garden Creator Quiz',
+      sub: 'Share your favorite flowers, garden colors & experience!',
+      thanks: 'Wonderful! Your Garden Creator feedback is saved! 🌷✨',
+      questions: [
+        { id: 'q1', text: '1. Favorite garden design style?', opts: ['Flower Meadow', 'Zen Corner', 'Cottage Garden', 'Balcony Oasis'] },
+        { id: 'q2', text: '2. Favorite flower color theme?', opts: ['Sunflower Gold', 'Rose Pink', 'Lavender Purple', 'Rainbow Mix'] },
+        { id: 'q3', text: '3. Favorite garden decoration?', opts: ['Fountain', 'Wooden Bench', 'Lanterns', 'Stone Path'] },
+        { id: 'q4', text: '4. How relaxing was the activity?', opts: ['Very Relaxing', 'Somewhat', 'Neutral'] },
+        { id: 'q5', text: '5. Was placing items easy and fun?', opts: ['Super Easy', 'Pretty Good', 'Needs Polish'] },
+        { id: 'q6', text: '6. Would you create another garden?', opts: ['Yes, definitely!', 'Maybe later', 'Not sure'] },
+      ],
+    },
+    pet: {
+      title: '🐶 Cute Pet Creator Quiz',
+      sub: 'Tell us about your favorite pet, colors & accessories!',
+      thanks: 'Adorable! Your Cute Pet Creator feedback is saved! 🐶✨',
+      questions: [
+        { id: 'q1', text: '1. Favorite pet to design?', opts: ['Puppy', 'Kitten', 'Bunny', 'Hamster'] },
+        { id: 'q2', text: '2. Favorite fur or theme color?', opts: ['Cream & Brown', 'Soft Grey', 'Golden', 'Pastel Fantasy'] },
+        { id: 'q3', text: '3. Favorite cute accessory?', opts: ['Bow Tie', 'Flower Crown', 'Tiny Hat', 'Bell Collar'] },
+        { id: 'q4', text: '4. How fun was customizing your pet?', opts: ['Loved It!', 'Pretty Fun', 'It Was Okay'] },
+        { id: 'q5', text: '5. Did you find the controls easy?', opts: ['Super Easy', 'Mostly Easy', 'A Bit Tricky'] },
+        { id: 'q6', text: '6. Would you make more cute pets?', opts: ['Yes, definitely!', 'Maybe later', 'Not sure'] },
+      ],
+    },
+  };
+
+  let currentKey = 'room';
+  let answers = {};
+
+  function storageKey(key) {
+    return `creativeStudio_${getActiveProfile()}_extraQuiz_${key}`;
+  }
+
+  function readSaved(key) {
+    try {
+      const raw = localStorage.getItem(storageKey(key));
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function updateStatuses() {
+    Object.keys(QUIZZES).forEach((key) => {
+      const el = document.getElementById(`eq-status-${key}`);
+      if (!el) return;
+      const saved = readSaved(key);
+      el.textContent = saved ? `Saved ✓ (${saved.date})` : 'Not submitted yet';
+    });
+  }
+
+  function openQuiz(key) {
+    const cfg = QUIZZES[key];
+    if (!cfg) return;
+    currentKey = key;
+    const saved = readSaved(key);
+    answers = saved ? { ...saved.answers } : {};
+
+    titleEl.textContent = cfg.title;
+    subEl.textContent = cfg.sub;
+    thanksEl.hidden = true;
+    thanksEl.textContent = '';
+    questionsEl.innerHTML = '';
+
+    cfg.questions.forEach((q) => {
+      const group = document.createElement('div');
+      group.className = 'control-group';
+
+      const label = document.createElement('label');
+      label.textContent = q.text;
+      group.appendChild(label);
+
+      const row = document.createElement('div');
+      row.className = 'btn-row quiz-options';
+      q.opts.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip-btn';
+        btn.textContent = opt;
+        if (answers[q.id] === opt) btn.classList.add('active');
+        btn.addEventListener('click', () => {
+          answers[q.id] = opt;
+          row.querySelectorAll('.chip-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        });
+        row.appendChild(btn);
+      });
+
+      group.appendChild(row);
+      questionsEl.appendChild(group);
+    });
+
+    modal.hidden = false;
+  }
+
+  function closeQuiz() {
+    modal.hidden = true;
+  }
+
+  document.querySelectorAll('[data-open-extra-quiz]').forEach((btn) => {
+    btn.addEventListener('click', () => openQuiz(btn.dataset.openExtraQuiz));
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const cfg = QUIZZES[currentKey];
+    if (Object.keys(answers).length === 0) {
+      thanksEl.textContent = 'Please answer at least one question, or press Skip!';
+      thanksEl.hidden = false;
+      return;
+    }
+    const payload = {
+      answers,
+      date: new Date().toLocaleDateString(),
+    };
+    localStorage.setItem(storageKey(currentKey), JSON.stringify(payload));
+    updateStatuses();
+    thanksEl.textContent = cfg.thanks;
+    thanksEl.hidden = false;
+    setTimeout(() => {
+      closeQuiz();
+      document.dispatchEvent(new CustomEvent('activityCompleted', { detail: { activity: cfg.title } }));
+    }, 1200);
+  });
+
+  closeBtn.addEventListener('click', closeQuiz);
+  skipBtn.addEventListener('click', closeQuiz);
+  backdrop.addEventListener('click', closeQuiz);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.hidden) closeQuiz();
+  });
+  document.addEventListener('profileChanged', updateStatuses);
+
+  updateStatuses();
 })();

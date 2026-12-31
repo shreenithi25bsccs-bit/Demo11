@@ -1081,6 +1081,33 @@ canvas {
   }
 }
 
+/* Extra 6-Question Feedback Quizzes (Prompt 28) */
+.extra-quizzes-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border-top: 1px solid var(--border);
+  padding-top: 18px;
+}
+
+.extra-quiz-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.eq-questions-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+@media (max-width: 820px) {
+  .extra-quiz-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .mandala-stage {
   background: radial-gradient(circle at center, #fdfaff 0%, #f1eaf9 100%);
 }
