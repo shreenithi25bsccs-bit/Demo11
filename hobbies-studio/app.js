@@ -2091,6 +2091,30 @@ document.addEventListener('keydown', (e) => {
 })();
 
 // ============================================================
+// 14. TEACHER QUICK-TRY MODE (Prompt 25)
+// ============================================================
+(function initTeacherTry() {
+  const btn = document.getElementById('teacher-try-btn');
+  const profileSelect = document.getElementById('profile-select');
+  if (!btn || !profileSelect) return;
+
+  btn.addEventListener('click', () => {
+    setActiveProfile('teacher');
+    profileSelect.value = 'teacher';
+
+    // Open Drawing tab with a fresh blank canvas so the teacher can start immediately
+    const drawTab = document.querySelector('.tab[data-tab="drawing"]');
+    drawTab?.click();
+    document.getElementById('draw-new')?.click();
+
+    const status = document.getElementById('draw-status');
+    if (status) {
+      status.textContent = 'Teacher mode: Draw → Save to Gallery → Quiz!';
+    }
+  });
+})();
+
+// ============================================================
 // 8. FRIENDLY MANDALA QUIZ MODAL (Prompt 19)
 // ============================================================
 (function initMandalaQuiz() {
@@ -2469,4 +2493,28 @@ document.addEventListener('keydown', (e) => {
   document.addEventListener('profileChanged', renderProgress);
 
   renderProgress();
+})();
+
+// ============================================================
+// 14. TEACHER QUICK-TRY MODE (Prompt 25)
+// ============================================================
+(function initTeacherTry() {
+  const btn = document.getElementById('teacher-try-btn');
+  const profileSelect = document.getElementById('profile-select');
+  if (!btn || !profileSelect) return;
+
+  btn.addEventListener('click', () => {
+    setActiveProfile('teacher');
+    profileSelect.value = 'teacher';
+
+    // Open Drawing tab with a fresh blank canvas so the teacher can start immediately
+    const drawTab = document.querySelector('.tab[data-tab="drawing"]');
+    drawTab?.click();
+    document.getElementById('draw-new')?.click();
+
+    const status = document.getElementById('draw-status');
+    if (status) {
+      status.textContent = 'Teacher mode: Draw → Save to Gallery → Quiz!';
+    }
+  });
 })();

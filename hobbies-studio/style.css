@@ -120,6 +120,17 @@ body {
   border-color: var(--accent);
 }
 
+.teacher-try-btn {
+  background: linear-gradient(135deg, #fdf2f8, #ede9fe);
+  border-color: #c4b5fd;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.teacher-try-btn:hover {
+  filter: brightness(0.97);
+}
+
 .workspace {
   flex: 1;
   padding: 24px;
