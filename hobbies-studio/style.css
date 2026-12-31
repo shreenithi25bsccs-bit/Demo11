@@ -426,6 +426,112 @@ canvas {
   min-height: calc(100vh - 130px);
 }
 
+.gallery-section {
+  grid-column: 1 / -1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+
+.gallery-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.gallery-header h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.gallery-empty {
+  color: var(--muted);
+  font-size: 0.92rem;
+  padding: 16px;
+  background: var(--bg);
+  border-radius: 12px;
+  text-align: center;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 16px;
+}
+
+.gallery-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.gallery-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(36, 31, 45, 0.08);
+}
+
+.gallery-card img {
+  width: 100%;
+  aspect-ratio: 1080 / 680;
+  object-fit: cover;
+  display: block;
+  background: #ffffff;
+  border-bottom: 1px solid var(--border);
+}
+
+.gallery-card-meta {
+  padding: 10px 12px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.gallery-card-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.gallery-card-time {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.gallery-card-actions {
+  display: flex;
+  gap: 6px;
+  padding: 6px 12px 12px;
+}
+
+.gallery-card-actions button {
+  flex: 1;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.gallery-card-actions button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.gallery-card-actions button.del-btn:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
 .mandala-stage {
   background: radial-gradient(circle at center, #fdfaff 0%, #f1eaf9 100%);
 }

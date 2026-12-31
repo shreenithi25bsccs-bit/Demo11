@@ -80,7 +80,8 @@
         <div class="actions">
           <button class="action-btn" id="draw-undo" title="Undo (Ctrl+Z)">Undo</button>
           <button class="action-btn danger" id="draw-clear">Clear</button>
-          <button class="action-btn primary" id="draw-save">Save PNG</button>
+          <button class="action-btn primary" id="draw-save-gallery">Save to Gallery</button>
+          <button class="action-btn" id="draw-save" style="grid-column: 1 / -1;">Download PNG</button>
         </div>
 
         <p class="shortcut-hint">Shortcuts: <strong>P</strong> Pencil · <strong>B</strong> Brush · <strong>E</strong> Eraser · <strong>[ ]</strong> Size · <strong>Ctrl+Z</strong> Undo</p>
@@ -98,6 +99,15 @@
           <div id="draw-cursor" aria-hidden="true"></div>
         </div>
       </div>
+
+      <section class="gallery-section" aria-label="Saved Drawings Gallery">
+        <div class="gallery-header">
+          <h3>My Gallery</h3>
+          <span class="stage-status" id="gallery-count">0 saved</span>
+        </div>
+        <p class="gallery-empty" id="gallery-empty">No drawings saved yet. Click <strong>Save to Gallery</strong> to keep your artwork safely here!</p>
+        <div class="gallery-grid" id="draw-gallery"></div>
+      </section>
     </section>
 
     <!-- 2. MANDALA ART -->

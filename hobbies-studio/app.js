@@ -271,6 +271,115 @@ function downloadCanvas(canvas, filename) {
     downloadCanvas(canvas, 'my-drawing.png');
   });
 
+  // --- Persistent Gallery (never overwrites old drawings) ---
+  const GALLERY_KEY = 'creativeStudio_drawingGallery';
+  const galleryGrid = document.getElementById('draw-gallery');
+  const galleryCount = document.getElementById('gallery-count');
+  const galleryEmpty = document.getElementById('gallery-empty');
+  const saveGalleryBtn = document.getElementById('draw-save-gallery');
+
+  function loadGallery() {
+    try {
+      const raw = localStorage.getItem(GALLERY_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveGallery(items) {
+    localStorage.setItem(GALLERY_KEY, JSON.stringify(items));
+  }
+
+  function renderGallery() {
+    const items = loadGallery();
+    galleryCount.textContent = `${items.length} saved`;
+    galleryEmpty.style.display = items.length === 0 ? 'block' : 'none';
+    galleryGrid.innerHTML = '';
+
+    items.slice().reverse().forEach((item) => {
+      const card = document.createElement('div');
+      card.className = 'gallery-card';
+
+      const img = document.createElement('img');
+      img.src = item.dataUrl;
+      img.alt = item.title;
+
+      const meta = document.createElement('div');
+      meta.className = 'gallery-card-meta';
+      const title = document.createElement('span');
+      title.className = 'gallery-card-title';
+      title.textContent = item.title;
+      const time = document.createElement('span');
+      time.className = 'gallery-card-time';
+      time.textContent = item.createdAt;
+      meta.append(title, time);
+
+      const actions = document.createElement('div');
+      actions.className = 'gallery-card-actions';
+
+      const loadBtn = document.createElement('button');
+      loadBtn.type = 'button';
+      loadBtn.textContent = 'Load';
+      loadBtn.addEventListener('click', () => {
+        pushHistory();
+        const loader = new Image();
+        loader.onload = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(loader, 0, 0, canvas.width, canvas.height);
+        };
+        loader.src = item.dataUrl;
+      });
+
+      const dlBtn = document.createElement('button');
+      dlBtn.type = 'button';
+      dlBtn.textContent = 'PNG';
+      dlBtn.addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.download = `${item.title.toLowerCase().replace(/\s+/g, '-')}.png`;
+        a.href = item.dataUrl;
+        a.click();
+      });
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'del-btn';
+      delBtn.textContent = 'Delete';
+      delBtn.addEventListener('click', () => {
+        const updated = loadGallery().filter((entry) => entry.id !== item.id);
+        saveGallery(updated);
+        renderGallery();
+      });
+
+      actions.append(loadBtn, dlBtn, delBtn);
+      card.append(img, meta, actions);
+      galleryGrid.appendChild(card);
+    });
+  }
+
+  saveGalleryBtn.addEventListener('click', () => {
+    const items = loadGallery();
+    const nextNum = items.length + 1;
+    const entry = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      title: `Drawing #${nextNum}`,
+      createdAt: new Date().toLocaleString(),
+      dataUrl: canvas.toDataURL('image/png'),
+    };
+    items.push(entry);
+    try {
+      saveGallery(items);
+      renderGallery();
+      const orig = saveGalleryBtn.textContent;
+      saveGalleryBtn.textContent = 'Saved ✓';
+      setTimeout(() => { saveGalleryBtn.textContent = orig; }, 1200);
+    } catch {
+      alert('Your gallery storage is full. Please download or delete an older drawing to free space.');
+    }
+  });
+
+  renderGallery();
+
   // Helpful keyboard shortcuts while on Drawing tab
   document.addEventListener('keydown', (e) => {
     if (!panel.classList.contains('active')) return;
