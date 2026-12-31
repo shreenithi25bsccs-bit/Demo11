@@ -1,10 +1,10 @@
-# Creative Studio — APK README
+# HobbyHunt — APK README
 
 ## App Name
-**Creative Studio** — A Flutter mobile app for exploring creative hobbies: Drawing, Mandala Art, Makeup Artist, Dream Room Designer, Garden Creator, and Cute Pet Creator.
+**HobbyHunt** — A Flutter mobile app for exploring creative hobbies: Drawing, Mandala Art, Makeup Artist, Dream Room Designer, Garden Creator, and Cute Pet Creator.
 
 ## Description
-Creative Studio is a calm, fun, offline-first Android app that helps users explore creative hobbies at their own pace. Users can draw freely with pencil, brush, marker and eraser, color symmetric mandala patterns, style makeup looks on an interactive face, design a dream room, create a garden, and customize a cute pet. Every finished creation can be saved safely to **My Gallery**, followed by a friendly hobby quiz and an **Activity Completed!** celebration. Users can also track their mood before and after each activity, write in a private **Creative Journal**, follow a checkable **7-Day Challenge** with a priced **Starter List** for every hobby, and view overall stats on the **Progress** page — all with separate profiles for **Student (Me)** and **Teacher** (plus custom profiles).
+HobbyHunt is a calm, fun, offline-first Android app that helps users explore creative hobbies at their own pace. Users can draw freely with pencil, brush, marker and eraser, color symmetric mandala patterns, style makeup looks on an interactive face, design a dream room, create a garden, and customize a cute pet. Every finished creation can be saved safely to **My Gallery**, followed by a friendly hobby quiz and an **Activity Completed!** celebration. Users can also track their mood before and after each activity, write in a private **Creative Journal**, follow a checkable **7-Day Challenge** with a priced **Starter List** for every hobby, and view overall stats on the **Progress** page — all with separate profiles for **Student (Me)** and **Teacher** (plus custom profiles).
 
 ## 5 Key Features
 1. **Six Interactive Creative Studios** — **Drawing Studio** (pencil, brush, marker, eraser, color palette, brush size, opacity, paper modes, undo, new drawing), **Mandala Art** (Lotus Bloom, Starburst, Floral Lace designs with tap-to-fill petals, whole-ring fill, undo, new design), **Makeup Artist** (skin tone, hair color, lipstick, eyeshadow, blush strength, eyeliner, shimmer), **Dream Room Designer** (room styles, wall colors, fairy lights, plants, rug, wall art, reading corner), **Garden Creator** (garden styles, flower color themes, stone path, wooden bench, fountain, lanterns), and **Cute Pet Creator** (puppy, kitten, bunny, hamster with fur colors, accessories and backgrounds).
