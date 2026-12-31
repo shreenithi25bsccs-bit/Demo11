@@ -37,6 +37,31 @@
   </header>
 
   <main class="workspace">
+    <!-- Simple Mood Tracker (Prompt 21) -->
+    <section id="mood-tracker-bar" class="mood-bar" aria-label="Activity Mood Tracker">
+      <div class="mood-group">
+        <span class="mood-title" id="mood-activity-label">Drawing Mood</span>
+        <span class="mood-sublabel">Before:</span>
+        <div class="mood-options" id="mood-before" data-when="before">
+          <button type="button" class="chip-btn" data-mood="Happy">😊 Happy</button>
+          <button type="button" class="chip-btn" data-mood="Calm">😌 Calm</button>
+          <button type="button" class="chip-btn" data-mood="Normal">🙂 Normal</button>
+          <button type="button" class="chip-btn" data-mood="Bored">😐 Bored</button>
+          <button type="button" class="chip-btn" data-mood="Tired">😴 Tired</button>
+        </div>
+      </div>
+      <div class="mood-group">
+        <span class="mood-sublabel">After:</span>
+        <div class="mood-options" id="mood-after" data-when="after">
+          <button type="button" class="chip-btn" data-mood="Happy">😊 Happy</button>
+          <button type="button" class="chip-btn" data-mood="Calm">😌 Calm</button>
+          <button type="button" class="chip-btn" data-mood="Normal">🙂 Normal</button>
+          <button type="button" class="chip-btn" data-mood="Bored">😐 Bored</button>
+          <button type="button" class="chip-btn" data-mood="Tired">😴 Tired</button>
+        </div>
+      </div>
+    </section>
+
     <!-- 1. DRAWING -->
     <section id="panel-drawing" class="panel active" role="tabpanel">
       <aside class="toolbar drawing-toolbar">

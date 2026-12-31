@@ -1848,3 +1848,302 @@ document.addEventListener('keydown', (e) => {
 
   document.addEventListener('makeupSaved', openQuiz);
 })();
+
+// ============================================================
+// 10. SIMPLE MOOD TRACKER - BEFORE & AFTER (Prompt 21)
+// ============================================================
+(function initMoodTracker() {
+  const bar = document.getElementById('mood-tracker-bar');
+  const labelEl = document.getElementById('mood-activity-label');
+  const beforeWrap = document.getElementById('mood-before');
+  const afterWrap = document.getElementById('mood-after');
+  if (!bar || !labelEl || !beforeWrap || !afterWrap) return;
+
+  const activityNames = {
+    drawing: 'Drawing Mood',
+    mandala: 'Mandala Mood',
+    makeup: 'Makeup Mood',
+  };
+
+  function getActiveActivity() {
+    const activeTab = document.querySelector('.tab.active');
+    return activeTab ? activeTab.dataset.tab : 'drawing';
+  }
+
+  function storageKey(activity) {
+    return `creativeStudio_${getActiveProfile()}_mood_${activity}`;
+  }
+
+  function readMood(activity) {
+    try {
+      const raw = localStorage.getItem(storageKey(activity));
+      return raw ? JSON.parse(raw) : { before: '', after: '' };
+    } catch {
+      return { before: '', after: '' };
+    }
+  }
+
+  function saveMood(activity, data) {
+    localStorage.setItem(storageKey(activity), JSON.stringify(data));
+  }
+
+  function renderMoodBar() {
+    const activity = getActiveActivity();
+    if (!activityNames[activity]) {
+      bar.style.display = 'none';
+      return;
+    }
+    bar.style.display = 'flex';
+    labelEl.textContent = activityNames[activity];
+    const data = readMood(activity);
+
+    beforeWrap.querySelectorAll('.chip-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.mood === data.before);
+    });
+    afterWrap.querySelectorAll('.chip-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.mood === data.after);
+    });
+  }
+
+  [beforeWrap, afterWrap].forEach((wrap) => {
+    const when = wrap.dataset.when;
+    wrap.addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip-btn');
+      if (!btn) return;
+      const activity = getActiveActivity();
+      if (!activityNames[activity]) return;
+      const data = readMood(activity);
+      data[when] = btn.dataset.mood;
+      saveMood(activity, data);
+      renderMoodBar();
+    });
+  });
+
+  document.querySelectorAll('.tab').forEach((tab) => {
+    tab.addEventListener('click', renderMoodBar);
+  });
+  document.addEventListener('profileChanged', renderMoodBar);
+
+  renderMoodBar();
+})();
+
+// ============================================================
+// 8. FRIENDLY MANDALA QUIZ MODAL (Prompt 19)
+// ============================================================
+(function initMandalaQuiz() {
+  const modal = document.getElementById('mandala-quiz-modal');
+  const backdrop = document.getElementById('mquiz-backdrop');
+  const closeBtn = document.getElementById('mquiz-close');
+  const skipBtn = document.getElementById('mquiz-skip');
+  const form = document.getElementById('mquiz-form');
+  const thanksEl = document.getElementById('mquiz-thanks');
+  if (!modal || !form) return;
+
+  let colorChoice = '';
+  let relaxChoice = '';
+  let enjoyChoice = '';
+
+  function openQuiz() {
+    colorChoice = '';
+    relaxChoice = '';
+    enjoyChoice = '';
+    thanksEl.hidden = true;
+    thanksEl.textContent = '';
+    form.querySelectorAll('.quiz-options .chip-btn').forEach((b) => b.classList.remove('active'));
+    modal.hidden = false;
+  }
+
+  function closeQuiz() {
+    modal.hidden = true;
+  }
+
+  document.querySelectorAll('#mquiz-colors .chip-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      colorChoice = btn.dataset.val;
+      document.querySelectorAll('#mquiz-colors .chip-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  document.querySelectorAll('#mquiz-relax .chip-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      relaxChoice = btn.dataset.val;
+      document.querySelectorAll('#mquiz-relax .chip-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  document.querySelectorAll('#mquiz-enjoy .chip-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      enjoyChoice = btn.dataset.val;
+      document.querySelectorAll('#mquiz-enjoy .chip-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!colorChoice && !relaxChoice && !enjoyChoice) {
+      thanksEl.textContent = 'Pick at least one option, or press Skip!';
+      thanksEl.hidden = false;
+      return;
+    }
+    const msg = enjoyChoice === 'loved' || relaxChoice === 'very'
+      ? 'Wonderful! Your mandala looks lovely and peaceful! 🌸'
+      : 'Thanks for sharing! Keep enjoying your mandala art! 💜';
+    thanksEl.textContent = msg;
+    thanksEl.hidden = false;
+    setTimeout(closeQuiz, 1400);
+  });
+
+  closeBtn.addEventListener('click', closeQuiz);
+  skipBtn.addEventListener('click', closeQuiz);
+  backdrop.addEventListener('click', closeQuiz);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.hidden) closeQuiz();
+  });
+
+  document.addEventListener('mandalaSaved', openQuiz);
+})();
+
+// ============================================================
+// 9. FRIENDLY MAKEUP QUIZ MODAL (Prompt 20)
+// ============================================================
+(function initMakeupQuiz() {
+  const modal = document.getElementById('makeup-quiz-modal');
+  const backdrop = document.getElementById('muquiz-backdrop');
+  const closeBtn = document.getElementById('muquiz-close');
+  const skipBtn = document.getElementById('muquiz-skip');
+  const form = document.getElementById('muquiz-form');
+  const thanksEl = document.getElementById('muquiz-thanks');
+  if (!modal || !form) return;
+
+  let enjoyChoice = '';
+  let easyChoice = '';
+
+  function openQuiz() {
+    enjoyChoice = '';
+    easyChoice = '';
+    thanksEl.hidden = true;
+    thanksEl.textContent = '';
+    form.querySelectorAll('.quiz-options .chip-btn').forEach((b) => b.classList.remove('active'));
+    modal.hidden = false;
+  }
+
+  function closeQuiz() {
+    modal.hidden = true;
+  }
+
+  document.querySelectorAll('#muquiz-enjoy .chip-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      enjoyChoice = btn.dataset.val;
+      document.querySelectorAll('#muquiz-enjoy .chip-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  document.querySelectorAll('#muquiz-easy .chip-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      easyChoice = btn.dataset.val;
+      document.querySelectorAll('#muquiz-easy .chip-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!enjoyChoice && !easyChoice) {
+      thanksEl.textContent = 'Pick at least one option, or press Skip!';
+      thanksEl.hidden = false;
+      return;
+    }
+    const msg = enjoyChoice === 'loved' || easyChoice === 'super_easy'
+      ? 'Fabulous! You are a natural makeup artist! 💄✨'
+      : 'Thanks for sharing! Have fun styling your next look! 💜';
+    thanksEl.textContent = msg;
+    thanksEl.hidden = false;
+    setTimeout(closeQuiz, 1400);
+  });
+
+  closeBtn.addEventListener('click', closeQuiz);
+  skipBtn.addEventListener('click', closeQuiz);
+  backdrop.addEventListener('click', closeQuiz);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.hidden) closeQuiz();
+  });
+
+  document.addEventListener('makeupSaved', openQuiz);
+})();
+
+// ============================================================
+// 10. SIMPLE MOOD TRACKER - BEFORE & AFTER (Prompt 21)
+// ============================================================
+(function initMoodTracker() {
+  const bar = document.getElementById('mood-tracker-bar');
+  const labelEl = document.getElementById('mood-activity-label');
+  const beforeWrap = document.getElementById('mood-before');
+  const afterWrap = document.getElementById('mood-after');
+  if (!bar || !labelEl || !beforeWrap || !afterWrap) return;
+
+  const activityNames = {
+    drawing: 'Drawing Mood',
+    mandala: 'Mandala Mood',
+    makeup: 'Makeup Mood',
+  };
+
+  function getActiveActivity() {
+    const activeTab = document.querySelector('.tab.active');
+    return activeTab ? activeTab.dataset.tab : 'drawing';
+  }
+
+  function storageKey(activity) {
+    return `creativeStudio_${getActiveProfile()}_mood_${activity}`;
+  }
+
+  function readMood(activity) {
+    try {
+      const raw = localStorage.getItem(storageKey(activity));
+      return raw ? JSON.parse(raw) : { before: '', after: '' };
+    } catch {
+      return { before: '', after: '' };
+    }
+  }
+
+  function saveMood(activity, data) {
+    localStorage.setItem(storageKey(activity), JSON.stringify(data));
+  }
+
+  function renderMoodBar() {
+    const activity = getActiveActivity();
+    if (!activityNames[activity]) {
+      bar.style.display = 'none';
+      return;
+    }
+    bar.style.display = 'flex';
+    labelEl.textContent = activityNames[activity];
+    const data = readMood(activity);
+
+    beforeWrap.querySelectorAll('.chip-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.mood === data.before);
+    });
+    afterWrap.querySelectorAll('.chip-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.mood === data.after);
+    });
+  }
+
+  [beforeWrap, afterWrap].forEach((wrap) => {
+    const when = wrap.dataset.when;
+    wrap.addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip-btn');
+      if (!btn) return;
+      const activity = getActiveActivity();
+      if (!activityNames[activity]) return;
+      const data = readMood(activity);
+      data[when] = btn.dataset.mood;
+      saveMood(activity, data);
+      renderMoodBar();
+    });
+  });
+
+  document.querySelectorAll('.tab').forEach((tab) => {
+    tab.addEventListener('click', renderMoodBar);
+  });
+  document.addEventListener('profileChanged', renderMoodBar);
+
+  renderMoodBar();
+})();
