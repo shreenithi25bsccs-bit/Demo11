@@ -37,17 +37,17 @@
         </div>
 
         <div class="control-group">
-          <label>Brush</label>
+          <label>Tools</label>
           <div class="btn-grid">
-            <button class="tool-btn active" data-brush="pen" title="Pen (P)">Pen</button>
-            <button class="tool-btn" data-brush="marker" title="Marker">Marker</button>
-            <button class="tool-btn" data-brush="spray" title="Spray">Spray</button>
+            <button class="tool-btn active" data-brush="pencil" title="Pencil (P)">Pencil</button>
+            <button class="tool-btn" data-brush="brush" title="Brush (B)">Brush</button>
+            <button class="tool-btn" data-brush="marker" title="Marker (M)">Marker</button>
             <button class="tool-btn" data-brush="eraser" title="Eraser (E)">Eraser</button>
           </div>
         </div>
 
         <div class="control-group">
-          <label>Color</label>
+          <label>Color Picker</label>
           <div class="swatches" id="draw-swatches"></div>
           <div class="color-picker-row">
             <input type="color" id="draw-color" value="#2d2a32" aria-label="Custom drawing color" />
@@ -57,7 +57,7 @@
 
         <div class="control-group">
           <label>Brush Size: <span id="draw-size-label">6</span>px</label>
-          <input type="range" id="draw-size" min="2" max="48" value="6" />
+          <input type="range" id="draw-size" min="1" max="60" value="6" />
           <div class="brush-preview-wrap" aria-hidden="true">
             <span id="draw-brush-preview"></span>
           </div>
@@ -83,12 +83,12 @@
           <button class="action-btn primary" id="draw-save">Save PNG</button>
         </div>
 
-        <p class="shortcut-hint">Shortcuts: <strong>P</strong> Pen · <strong>E</strong> Eraser · <strong>[ ]</strong> Size · <strong>Ctrl+Z</strong> Undo</p>
+        <p class="shortcut-hint">Shortcuts: <strong>P</strong> Pencil · <strong>B</strong> Brush · <strong>E</strong> Eraser · <strong>[ ]</strong> Size · <strong>Ctrl+Z</strong> Undo</p>
       </aside>
 
       <div class="canvas-stage drawing-stage">
         <div class="stage-topbar">
-          <span class="stage-status" id="draw-status">Pen · 6px · 100%</span>
+          <span class="stage-status" id="draw-status">Pencil · 6px · 100%</span>
           <button class="chip-btn" id="draw-expand" type="button" title="Toggle distraction-free space">
             Expand Space
           </button>

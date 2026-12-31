@@ -81,7 +81,7 @@ function downloadCanvas(canvas, filename) {
     '#ec4899', '#a16207', '#64748b', '#ffffff',
   ];
 
-  let brush = 'pen';
+  let brush = 'pencil';
   let color = '#2d2a32';
   let size = 6;
   let opacity = 1;
@@ -90,6 +90,20 @@ function downloadCanvas(canvas, filename) {
   let last = null;
   let prevMid = null;
   const history = [];
+
+  function getToolWidth() {
+    if (brush === 'pencil') return Math.max(1, size * 0.45);
+    if (brush === 'marker') return size * 1.8;
+    if (brush === 'eraser') return size * 2;
+    return size;
+  }
+
+  function getToolAlpha() {
+    if (brush === 'pencil') return opacity * 0.88;
+    if (brush === 'marker') return opacity * 0.35;
+    if (brush === 'eraser') return 1;
+    return opacity;
+  }
 
   function fillPaper(bgColor) {
     ctx.save();
@@ -109,10 +123,10 @@ function downloadCanvas(canvas, filename) {
     statusEl.textContent = `${brushName} · ${size}px · ${pct}%`;
     colorHex.textContent = color.toUpperCase();
 
-    const previewSize = Math.min(36, Math.max(4, brush === 'eraser' ? size * 1.3 : size));
+    const previewSize = Math.min(38, Math.max(3, getToolWidth()));
     previewDot.style.width = `${previewSize}px`;
     previewDot.style.height = `${previewSize}px`;
-    previewDot.style.opacity = brush === 'eraser' ? '1' : String(opacity);
+    previewDot.style.opacity = String(getToolAlpha());
     previewDot.style.backgroundColor = brush === 'eraser' ? '#ffffff' : color;
     previewDot.style.border = brush === 'eraser' ? '2px solid #9ca3af' : 'none';
   }
@@ -180,7 +194,7 @@ function downloadCanvas(canvas, filename) {
     const wrapRect = canvas.parentElement.getBoundingClientRect();
     const canvasRect = canvas.getBoundingClientRect();
     const scale = canvasRect.width / canvas.width;
-    const displaySize = Math.max(8, (brush === 'eraser' ? size * 2.2 : brush === 'marker' ? size * 2 : size) * scale);
+    const displaySize = Math.max(6, getToolWidth() * scale);
 
     cursorRing.style.left = `${e.clientX - wrapRect.left}px`;
     cursorRing.style.top = `${e.clientY - wrapRect.top}px`;
@@ -192,11 +206,10 @@ function downloadCanvas(canvas, filename) {
 
   function drawDot(pt) {
     ctx.save();
-    ctx.globalAlpha = brush === 'marker' ? opacity * 0.35 : brush === 'eraser' ? 1 : opacity;
+    ctx.globalAlpha = getToolAlpha();
     ctx.fillStyle = brush === 'eraser' ? paper : color;
-    const r = brush === 'eraser' ? size * 1.1 : brush === 'marker' ? size : size / 2;
     ctx.beginPath();
-    ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+    ctx.arc(pt.x, pt.y, getToolWidth() / 2, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
@@ -205,35 +218,13 @@ function downloadCanvas(canvas, filename) {
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-
-    if (brush === 'spray') {
-      ctx.fillStyle = color;
-      const density = Math.max(12, size * 2);
-      for (let i = 0; i < density; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const radius = Math.random() * size * 1.4;
-        ctx.globalAlpha = 0.22 * opacity;
-        ctx.fillRect(toMid.x + Math.cos(angle) * radius, toMid.y + Math.sin(angle) * radius, 2, 2);
-      }
-    } else {
-      ctx.beginPath();
-      ctx.moveTo(fromMid.x, fromMid.y);
-      ctx.quadraticCurveTo(ctrl.x, ctrl.y, toMid.x, toMid.y);
-      if (brush === 'eraser') {
-        ctx.strokeStyle = paper;
-        ctx.lineWidth = size * 2.2;
-        ctx.globalAlpha = 1;
-      } else if (brush === 'marker') {
-        ctx.strokeStyle = color;
-        ctx.globalAlpha = opacity * 0.35;
-        ctx.lineWidth = size * 2;
-      } else {
-        ctx.strokeStyle = color;
-        ctx.globalAlpha = opacity;
-        ctx.lineWidth = size;
-      }
-      ctx.stroke();
-    }
+    ctx.beginPath();
+    ctx.moveTo(fromMid.x, fromMid.y);
+    ctx.quadraticCurveTo(ctrl.x, ctrl.y, toMid.x, toMid.y);
+    ctx.strokeStyle = brush === 'eraser' ? paper : color;
+    ctx.lineWidth = getToolWidth();
+    ctx.globalAlpha = getToolAlpha();
+    ctx.stroke();
     ctx.restore();
   }
 
@@ -244,11 +235,7 @@ function downloadCanvas(canvas, filename) {
     const pos = getCanvasPos(canvas, e);
     last = pos;
     prevMid = pos;
-    if (brush === 'spray') {
-      drawSmoothStroke(pos, pos, pos);
-    } else {
-      drawDot(pos);
-    }
+    drawDot(pos);
     positionCursor(e);
   });
 
@@ -291,16 +278,20 @@ function downloadCanvas(canvas, filename) {
       e.preventDefault();
       undo();
     } else if (e.key.toLowerCase() === 'p') {
-      setBrush('pen');
+      setBrush('pencil');
+    } else if (e.key.toLowerCase() === 'b') {
+      setBrush('brush');
+    } else if (e.key.toLowerCase() === 'm') {
+      setBrush('marker');
     } else if (e.key.toLowerCase() === 'e') {
       setBrush('eraser');
     } else if (e.key === '[') {
-      size = Math.max(2, size - 2);
+      size = Math.max(1, size - 2);
       sizeInput.value = String(size);
       sizeLabel.textContent = String(size);
       updateUI();
     } else if (e.key === ']') {
-      size = Math.min(48, size + 2);
+      size = Math.min(60, size + 2);
       sizeInput.value = String(size);
       sizeLabel.textContent = String(size);
       updateUI();
