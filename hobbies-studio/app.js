@@ -1218,3 +1218,22 @@ function downloadCanvas(canvas, filename) {
   syncUI();
   render();
 })();
+
+// ============================================================
+// GLOBAL SHORTCUT: Ctrl+S saves ONLY the current active activity
+// ============================================================
+document.addEventListener('keydown', (e) => {
+  if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 's') return;
+  e.preventDefault();
+
+  const activePanel = document.querySelector('.panel.active');
+  if (!activePanel) return;
+
+  if (activePanel.id === 'panel-drawing') {
+    document.getElementById('draw-save-gallery')?.click();
+  } else if (activePanel.id === 'panel-mandala') {
+    document.getElementById('mandala-save-gallery')?.click();
+  } else if (activePanel.id === 'panel-makeup') {
+    document.getElementById('mu-save-gallery')?.click();
+  }
+});
