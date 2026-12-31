@@ -262,6 +262,13 @@ function downloadCanvas(canvas, filename) {
 
   document.getElementById('draw-undo').addEventListener('click', undo);
 
+  document.getElementById('draw-new').addEventListener('click', () => {
+    pushHistory();
+    fillPaper(paper);
+    statusEl.textContent = 'Fresh blank canvas ✨';
+    setTimeout(updateUI, 1400);
+  });
+
   document.getElementById('draw-clear').addEventListener('click', () => {
     pushHistory();
     fillPaper(paper);
